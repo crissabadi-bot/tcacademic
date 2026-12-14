@@ -1,0 +1,3275 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#020308" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>TCAcademic · Plataforma Académica</title>
+  <script>
+    // Stub preventivo para evitar ReferenceError si el cursor pasa sobre un botón antes de cargar el motor de audio
+    window.playSoundEffect = window.playSoundEffect || function () {};
+  </script>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Merriweather + Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Merriweather:ital,wght@0,700;0,900;1,400&display=swap" rel="stylesheet">
+  <!-- PDF.js para extracción local de texto desde PDFs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- Tone.js para efectos de sonido sintetizados -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <!-- Tesseract.js para OCR local desde fotos de cuadernola -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #020308;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    .font-serif { font-family: 'Merriweather', serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Fondo negro espacial con estrellas sutiles y nebulosa tenue */
+    .space-canvas {
+      background:
+        radial-gradient(ellipse at 50% 18%, rgba(217, 119, 6, 0.11) 0%, transparent 52%),
+        radial-gradient(ellipse at 20% 82%, rgba(16, 185, 129, 0.08) 0%, transparent 48%),
+        radial-gradient(circle at 82% 72%, rgba(99, 102, 241, 0.07) 0%, transparent 45%),
+        #020308;
+      position: relative;
+    }
+    .space-stars {
+      background-image:
+        radial-gradient(1px 1px at 14% 22%, rgba(255,255,255,0.45), transparent),
+        radial-gradient(1px 1px at 28% 68%, rgba(251,191,36,0.4), transparent),
+        radial-gradient(1.5px 1.5px at 46% 15%, rgba(255,255,255,0.5), transparent),
+        radial-gradient(1px 1px at 67% 34%, rgba(255,255,255,0.35), transparent),
+        radial-gradient(1.5px 1.5px at 81% 58%, rgba(52,211,153,0.4), transparent),
+        radial-gradient(1px 1px at 91% 19%, rgba(255,255,255,0.45), transparent),
+        radial-gradient(1px 1px at 19% 86%, rgba(255,255,255,0.3), transparent),
+        radial-gradient(1px 1px at 74% 84%, rgba(251,191,36,0.35), transparent);
+      background-size: 100% 100%;
+    }
+
+    /* Brillo de marca TCAcademic */
+    @keyframes heroShimmer {
+      0%, 100% {
+        text-shadow: 0 0 26px rgba(245, 158, 11, 0.35), 0 0 64px rgba(16, 185, 129, 0.15);
+      }
+      50% {
+        text-shadow: 0 0 38px rgba(245, 158, 11, 0.58), 0 0 85px rgba(16, 185, 129, 0.28);
+      }
+    }
+    .hero-brand-glow {
+      animation: heroShimmer 4.5s ease-in-out infinite;
+    }
+
+    /* Animación de entrada escalonada */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-enter {
+      animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Brillo dorado sutil para rachas */
+    @keyframes goldPulse {
+      0%, 100% { box-shadow: 0 0 12px rgba(245, 158, 11, 0.25); }
+      50% { box-shadow: 0 0 24px rgba(245, 158, 11, 0.55); }
+    }
+    .streak-glow {
+      animation: goldPulse 2.4s infinite ease-in-out;
+      border-color: rgba(245, 158, 11, 0.65) !important;
+    }
+
+    /* Elevación y brillo en tarjetas interactivas */
+    .card-glow {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .card-glow:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.65), 0 0 18px rgba(245, 158, 11, 0.14);
+    }
+    .card-glow:active {
+      transform: scale(0.99);
+    }
+
+    /* Scrollbars elegantes */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #020308; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #d97706; }
+
+    /* Mejoras táctiles para Android y pantallas móviles */
+    button, label, select, input {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    @media (max-width: 640px) {
+      input, textarea, select {
+        font-size: 16px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- ========================================================= -->
+  <!-- PANTALLA 0: ANTESALA ESPACIAL (MENÚ DE INICIO TCACADEMIC)  -->
+  <!-- ========================================================= -->
+  <section id="view-home" class="space-canvas space-stars min-h-screen w-full flex flex-col items-center justify-center px-4 py-10 relative">
+    <!-- Botón discreto de sonido arriba a la derecha -->
+    <div class="fixed top-4 right-4 z-30 flex items-center gap-2">
+      <button type="button" onclick="playSoundEffect('sweep')" title="Probar sonido espacial"
+        class="px-3 py-1.5 rounded-full bg-slate-950/80 hover:bg-slate-900 border border-slate-800/80 text-[11px] font-mono text-slate-400 hover:text-amber-300 transition cursor-pointer">
+        ✦ Ambiente
+      </button>
+      <button type="button" id="home-sound-btn" onclick="toggleSound()" title="Activar o silenciar sonidos"
+        class="px-3 py-1.5 rounded-full bg-slate-950/80 hover:bg-slate-900 border border-slate-800/80 text-xs text-slate-300 hover:text-white transition cursor-pointer">
+        🔊
+      </button>
+    </div>
+
+    <div class="w-full max-w-3xl mx-auto flex flex-col items-center text-center space-y-10 animate-enter">
+      <!-- Marca Principal -->
+      <div class="space-y-3 select-none" onmouseenter="playSoundEffect('sweep')">
+        <p class="text-[11px] sm:text-xs font-mono uppercase tracking-[0.35em] text-amber-400/80">
+          Entorno de Estudio · FCEA
+        </p>
+        <h1 class="font-serif text-4xl sm:text-6xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-emerald-200 hero-brand-glow">
+          TCAcademic
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+          Seleccioná una asignatura para ingresar a su espacio de entrenamiento, teoría y simulacros.
+        </p>
+      </div>
+
+      <!-- Grid de Materias -->
+      <div id="home-subjects-grid" class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4 text-left"></div>
+
+      <!-- Acción discreta para sumar futura materia -->
+      <div class="pt-2">
+        <button type="button" onmouseenter="playSoundEffect('hover')" onclick="openNewSubjectModal()"
+          class="px-4 py-2 rounded-full bg-slate-950/80 hover:bg-slate-900 border border-slate-800 hover:border-amber-500/40 text-xs font-medium text-slate-400 hover:text-amber-300 transition cursor-pointer flex items-center gap-2">
+          <span>+ Agregar asignatura</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- BARRA SUPERIOR ACADÉMICA (OCULTA EN ANTESALA DE INICIO)   -->
+  <!-- ========================================================= -->
+  <header id="app-top-header" class="hidden sticky top-0 z-30 bg-[#050814]/95 backdrop-blur-md border-b border-slate-800/90">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <!-- Menú Desplegable con Birrete Académico (Esquina Superior Izquierda) -->
+      <div class="relative" id="academic-menu-wrapper" onclick="event.stopPropagation()">
+        <button type="button" id="academic-menu-btn" onclick="toggleAcademicMenu(event)"
+          class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 border border-amber-500/40 text-amber-300 shadow-md transition cursor-pointer">
+          <span class="text-lg leading-none">🎓</span>
+          <div class="text-left leading-tight">
+            <span id="nav-current-course-tag" class="block text-[10px] font-mono uppercase tracking-wider text-amber-400/90">C10</span>
+            <span id="nav-current-view-label" class="block text-xs sm:text-sm font-bold text-white">Panel de Materia</span>
+          </div>
+          <span class="text-xs text-slate-400 ml-1">▾</span>
+        </button>
+
+        <!-- Dropdown de Ventanas Operativas -->
+        <div id="academic-dropdown" class="hidden absolute left-0 mt-2 w-64 bg-slate-900/98 border border-slate-700/90 rounded-2xl shadow-2xl p-2 z-50 space-y-1">
+          <button type="button" onmouseenter="playSoundEffect('hover')" onclick="navigateTo('home')"
+            class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs sm:text-sm font-medium text-amber-300 flex items-center justify-between transition cursor-pointer">
+            <span>🌌 Antesala TCAcademic</span>
+            <span class="text-[10px] font-mono text-slate-500">Inicio</span>
+          </button>
+          <button type="button" onmouseenter="playSoundEffect('hover')" onclick="navigateTo('hub')"
+            class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs sm:text-sm font-medium text-slate-200 flex items-center justify-between transition cursor-pointer">
+            <span>🏛️ Panel de Materia</span>
+            <span class="text-[10px] font-mono text-slate-500">Resumen</span>
+          </button>
+          <div class="border-t border-slate-800 my-1"></div>
+          <button type="button" onmouseenter="playSoundEffect('hover')" onclick="navigateTo('sprints')"
+            class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs sm:text-sm font-medium text-slate-200 flex items-center justify-between transition cursor-pointer">
+            <span>⚡ Sprints (3 Ejercicios)</span>
+            <span class="text-[10px] font-mono text-emerald-400">Práctica</span>
+          </button>
+          <button type="button" onmouseenter="playSoundEffect('hover')" onclick="navigateTo('theory')"
+            class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs sm:text-sm font-medium text-slate-200 flex items-center justify-between transition cursor-pointer">
+            <span>📘 Teórico & ELI5</span>
+            <span class="text-[10px] font-mono text-sky-400">PDFs</span>
+          </button>
+          <button type="button" onmouseenter="playSoundEffect('hover')" onclick="navigateTo('formulas')"
+            class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs sm:text-sm font-medium text-slate-200 flex items-center justify-between transition cursor-pointer">
+            <span>∑ Fórmulas Clave</span>
+            <span class="text-[10px] font-mono text-amber-400">Cálculos</span>
+          </button>
+          <button type="button" onmouseenter="playSoundEffect('hover')" onclick="navigateTo('exams')"
+            class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs sm:text-sm font-medium text-slate-200 flex items-center justify-between transition cursor-pointer">
+            <span>⚖️ Parciales Pasados</span>
+            <span class="text-[10px] font-mono text-purple-400">Simulacro</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Controles Globales: Racha, Pomodoro (solo estudio), Calc, Scanner y Opciones -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Racha -->
+        <div id="streak-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-mono">
+          <span>🔥</span>
+          <span id="streak-count" class="font-bold text-amber-400">0</span>
+        </div>
+
+        <!-- Pomodoro en Segundo Plano (Se oculta automáticamente dentro de Parciales) -->
+        <div id="pomodoro-pill-wrapper" class="relative" onclick="event.stopPropagation()">
+          <button type="button" id="pomodoro-pill-btn" onclick="togglePomodoroPopover(event)"
+            class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-rose-500/40 text-xs font-bold text-rose-200 flex items-center gap-1.5 transition cursor-pointer">
+            <span id="pomo-pill-icon">🍅</span>
+            <span id="pomo-pill-time" class="font-mono tabular-nums">25:00</span>
+            <span id="pomo-cycle-badge" class="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 font-mono">0/4</span>
+          </button>
+
+          <!-- Popover de Control Rápido de Pomodoro -->
+          <div id="pomodoro-popover" onclick="event.stopPropagation()" class="hidden fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-16 sm:top-full sm:mt-2 w-auto sm:w-72 bg-slate-900 border border-rose-500/40 rounded-2xl shadow-2xl p-4 z-50 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-white" id="pomo-mode-label">Bloque de Estudio</p>
+                <p class="text-[11px] text-slate-400" id="pomo-break-hint">Descanso: 5m corto / 15m largo</p>
+              </div>
+              <button type="button" onclick="togglePomodoroPopover()" class="text-slate-400 hover:text-white text-xs px-2 py-1">✕</button>
+            </div>
+
+            <div class="text-center py-2 bg-slate-950 rounded-xl border border-slate-800">
+              <div id="pomo-popover-display" class="font-mono text-3xl font-bold text-rose-300 tabular-nums">25:00</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">Ciclo actual: <span id="pomo-popover-cycles" class="text-amber-300 font-bold">0 de 4</span></p>
+            </div>
+
+            <!-- Favoritos de Pomodoro -->
+            <div class="grid grid-cols-3 gap-1.5" id="pomo-fav-buttons"></div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" id="pomo-start-btn" onclick="togglePomodoroTimer()"
+                class="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition cursor-pointer">
+                ▶ Iniciar
+              </button>
+              <button type="button" onclick="resetPomodoroTimer()"
+                class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer">
+                ↺
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calculadora Flotante -->
+        <button type="button" onclick="toggleCalculator()" title="Calculadora de Cinta"
+          class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-emerald-300 flex items-center gap-1.5 transition cursor-pointer">
+          <span>🧮</span>
+          <span class="hidden md:inline">Calc</span>
+        </button>
+
+        <!-- Scanner de Cuadernola -->
+        <button type="button" onclick="openScannerModal()" title="Escanear o dictar apuntes de cuadernola"
+          class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-amber-300 flex items-center gap-1.5 transition cursor-pointer">
+          <span>📷</span>
+          <span class="hidden md:inline">Cuadernola</span>
+        </button>
+
+        <!-- Opciones Globales -->
+        <button type="button" onclick="openOptionsModal()" title="Opciones, Temporizadores y Respaldo"
+          class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition cursor-pointer">
+          <span>⚙️</span>
+          <span class="hidden sm:inline">Opciones</span>
+          <span id="offline-dot" class="w-2 h-2 rounded-full bg-emerald-400 hidden sm:inline-block" title="Estado de conexión"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- CONTENEDOR PRINCIPAL DE TRABAJO                           -->
+  <!-- ========================================================= -->
+  <main id="app-main-container" class="hidden flex-1 w-full max-w-5xl mx-auto px-3 sm:px-5 py-5 sm:py-7">
+
+    <!-- ------------------------------------------------------- -->
+    <!-- VISTA: PANEL DE MATERIA                                 -->
+    <!-- ------------------------------------------------------- -->
+    <section id="view-hub" class="space-y-6 animate-enter">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span id="hub-subject-code" class="px-2.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300 font-mono text-xs font-bold">C10</span>
+            <span class="text-xs text-slate-400 font-mono">Espacio de Estudio Activo</span>
+          </div>
+          <h2 id="hub-subject-title" class="font-serif text-xl sm:text-2xl font-bold text-white">Conceptos Contables</h2>
+          <p id="hub-subject-stats" class="text-xs text-slate-400">Racha actual: 0 · Ejercicios pendientes: 0</p>
+        </div>
+        <button type="button" onmouseenter="playSoundEffect('hover')" onclick="navigateTo('home')"
+          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition cursor-pointer self-start sm:self-center">
+          🌌 Cambiar materia
+        </button>
+      </div>
+
+      <!-- 4 Módulos Operativos -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <button type="button" onmouseenter="playSoundEffect('hover')" onclick="navigateTo('sprints')"
+          class="text-left bg-slate-900/95 border border-slate-800 hover:border-emerald-500/50 card-glow rounded-2xl p-5 space-y-2.5 cursor-pointer transition">
+          <div class="flex items-center justify-between">
+            <span class="text-2xl">⚡</span>
+            <span id="hub-card-sprints-badge" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 font-mono text-xs font-bold">0 ej.</span>
+          </div>
+          <h3 class="font-serif text-base sm:text-lg font-bold text-white">Sprints de 3 Ejercicios</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">Bloques cortos de alta concentración con asientos de Libro Diario, múltiple opción y repaso de fallados (M).</p>
+        </button>
+
+        <button type="button" onmouseenter="playSoundEffect('hover')" onclick="navigateTo('theory')"
+          class="text-left bg-slate-900/95 border border-slate-800 hover:border-sky-500/50 card-glow rounded-2xl p-5 space-y-2.5 cursor-pointer transition">
+          <div class="flex items-center justify-between">
+            <span class="text-2xl">📘</span>
+            <span id="hub-card-theory-badge" class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 font-mono text-xs font-bold">0 fichas</span>
+          </div>
+          <h3 class="font-serif text-base sm:text-lg font-bold text-white">Teórico, ELI5 & Repartidos PDF</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">Conceptos clave con explicación simple (ELI5), plan de cuentas e importador directo desde repartidos.</p>
+        </button>
+
+        <button type="button" onmouseenter="playSoundEffect('hover')" onclick="navigateTo('formulas')"
+          class="text-left bg-slate-900/95 border border-slate-800 hover:border-amber-500/50 card-glow rounded-2xl p-5 space-y-2.5 cursor-pointer transition">
+          <div class="flex items-center justify-between">
+            <span class="text-2xl">∑</span>
+            <span id="hub-card-formulas-badge" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 font-mono text-xs font-bold">0 fórmulas</span>
+          </div>
+          <h3 class="font-serif text-base sm:text-lg font-bold text-white">Fórmulas & Cálculos Clave</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">Ecuaciones de devengamiento, prorrateos, intereses y aclaraciones sobre qué incluye o excluye cada variable.</p>
+        </button>
+
+        <button type="button" onmouseenter="playSoundEffect('hover')" onclick="navigateTo('exams')"
+          class="text-left bg-slate-900/95 border border-slate-800 hover:border-purple-500/50 card-glow rounded-2xl p-5 space-y-2.5 cursor-pointer transition">
+          <div class="flex items-center justify-between">
+            <span class="text-2xl">⚖️</span>
+            <span id="hub-card-exams-badge" class="px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-300 font-mono text-xs font-bold">0 parciales</span>
+          </div>
+          <h3 class="font-serif text-base sm:text-lg font-bold text-white">Parciales Pasados & Simulacro</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">Resolución interactiva 1 pregunta por vez con temporizador propio (hasta 3 hs) y comparador oficial.</p>
+        </button>
+      </div>
+
+      <!-- Bitácora de Bloques Pomodoro de Estudio -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif text-sm sm:text-base font-bold text-white">🍅 Bitácora de Sesiones Pomodoro</h3>
+          <span id="pomo-total-logs" class="text-xs font-mono text-rose-300">0 bloque(s)</span>
+        </div>
+        <div id="pomo-logs-list" class="space-y-2 max-h-56 overflow-y-auto"></div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------- -->
+    <!-- VISTA 1: SPRINTS DE 3 EJERCICIOS                        -->
+    <!-- ------------------------------------------------------- -->
+    <section id="view-sprints" class="hidden space-y-5 animate-enter">
+      <!-- Barra superior del Sprint -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-1.5" id="sprint-dots">
+            <span class="w-3 h-3 rounded-full bg-slate-700"></span>
+            <span class="w-3 h-3 rounded-full bg-slate-700"></span>
+            <span class="w-3 h-3 rounded-full bg-slate-700"></span>
+          </div>
+          <span id="sprint-step-label" class="text-xs font-mono font-bold text-slate-300">Ejercicio 1 de 3</span>
+          <span id="sprint-mode-pill" class="hidden px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[11px] font-bold">Modo Repaso (M)</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-review-failed" onclick="startFailedReviewSprint()"
+            class="hidden px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-bold transition cursor-pointer">
+            🎯 Repasar fallados (<span id="failed-count-label">0</span>)
+          </button>
+          <button type="button" onclick="openImportModal()"
+            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300 transition cursor-pointer">
+            + Cargar JSON
+          </button>
+          <button type="button" onclick="startNewSprint()"
+            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition cursor-pointer">
+            ↻ Nuevo Sprint
+          </button>
+        </div>
+      </div>
+
+      <!-- Tarjeta del Ejercicio Activo -->
+      <div id="exercise-card" class="bg-slate-900/95 border border-slate-800 rounded-2xl p-5 sm:p-7 space-y-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div class="flex items-center gap-2">
+            <span id="ex-topic-badge" class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">Tema</span>
+            <span id="ex-type-badge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-mono text-xs">Tipo</span>
+          </div>
+          <button type="button" onclick="toggleHint()"
+            class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-300 transition cursor-pointer">
+            💡 Pista / Criterio
+          </button>
+        </div>
+
+        <!-- Pista oculta -->
+        <div id="ex-hint-box" class="hidden p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed"></div>
+
+        <!-- Enunciado con tipografía jerárquica -->
+        <div id="ex-prompt" class="space-y-2.5 text-sm sm:text-base text-slate-100 leading-relaxed"></div>
+
+        <!-- Sub-contenedor Múltiple Opción -->
+        <div id="mc-options-container" class="hidden space-y-2.5 pt-2"></div>
+
+        <!-- Sub-contenedor Libro Diario (Asientos) -->
+        <div id="journal-container" class="hidden space-y-4 pt-2">
+          <div class="overflow-x-auto border border-slate-800 rounded-xl bg-slate-950/80">
+            <table class="w-full min-w-[500px] text-left border-collapse font-mono">
+              <thead>
+                <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400 bg-slate-900/80">
+                  <th class="p-2.5 w-20">Fecha</th>
+                  <th class="p-2.5">Cuenta</th>
+                  <th class="p-2.5 w-28 text-right text-emerald-400">Debe ($)</th>
+                  <th class="p-2.5 w-28 text-right text-amber-400">Haber ($)</th>
+                  <th class="p-2.5 w-9"></th>
+                </tr>
+              </thead>
+              <tbody id="journal-rows-body" class="divide-y divide-slate-800/70 text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+          <datalist id="accounts-datalist"></datalist>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button type="button" onclick="addJournalRow()"
+              class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">
+              + Agregar fila
+            </button>
+            <div class="flex items-center gap-4 text-xs font-mono bg-slate-950 px-3.5 py-2 rounded-xl border border-slate-800">
+              <span>Debe: <strong id="sum-debe" class="text-emerald-400">$ 0</strong></span>
+              <span>Haber: <strong id="sum-haber" class="text-amber-400">$ 0</strong></span>
+              <span id="balance-indicator" class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">Sin movimientos</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botones de Verificación / Siguiente -->
+        <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <button type="button" id="btn-verify-answer" onclick="verifyCurrentExercise()"
+            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-lg transition cursor-pointer">
+            ✓ Verificar Respuesta
+          </button>
+          <button type="button" id="btn-next-exercise" onclick="nextExercise()"
+            class="hidden px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold shadow-lg transition cursor-pointer">
+            Siguiente Ejercicio →
+          </button>
+        </div>
+
+        <!-- Feedback de Corrección -->
+        <div id="ex-feedback" class="hidden rounded-2xl p-4 sm:p-5 border space-y-3"></div>
+      </div>
+
+      <!-- Resumen Final del Sprint -->
+      <div id="sprint-summary-card" class="hidden bg-slate-900/95 border border-amber-500/40 rounded-2xl p-6 sm:p-8 text-center space-y-5 shadow-2xl">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-3xl">🏆</div>
+        <div class="space-y-1">
+          <h3 class="font-serif text-2xl font-bold text-white">Sprint Completado</h3>
+          <p class="text-xs text-slate-400">Resultado de los 3 ejercicios del bloque</p>
+        </div>
+        <div id="sprint-summary-badges" class="flex items-center justify-center gap-3"></div>
+        <div id="sprint-summary-details" class="max-w-lg mx-auto text-left space-y-2 text-xs text-slate-300 bg-slate-950/90 border border-slate-800 rounded-xl p-4"></div>
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button type="button" onclick="startNewSprint()"
+            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+            ⚡ Hacer otro Sprint de 3
+          </button>
+          <button type="button" onclick="navigateTo('hub')"
+            class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+            🏛️ Volver al Panel
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------- -->
+    <!-- VISTA 2: TEÓRICO, ELI5 & IMPORTADOR DE PDFs             -->
+    <!-- ------------------------------------------------------- -->
+    <section id="view-theory" class="hidden space-y-6 animate-enter">
+      <!-- Alimentar desde Repartidos (PDF / TXT) -->
+      <div class="bg-slate-900/95 border border-sky-500/30 rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif text-lg sm:text-xl font-bold text-white">📄 Alimentar desde Repartidos (PDF / TXT)</h2>
+            <p class="text-xs text-slate-400">Subí tus PDFs de cátedra para extraer el texto y generar fichas, fórmulas y Sprints con IA sin divagar.</p>
+          </div>
+          <label class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer transition inline-flex items-center gap-2 self-start">
+            <span>📂 Subir PDF / TXT</span>
+            <input type="file" id="pdf-upload-input" accept=".pdf,.txt,.md" multiple class="hidden" onchange="handleMaterialFiles(event)" />
+          </label>
+        </div>
+
+        <div id="pdf-status-bar" class="hidden text-xs font-mono text-sky-300 bg-slate-950 border border-slate-800 rounded-xl p-3"></div>
+
+        <div id="pdf-extracted-panel" class="hidden space-y-3">
+          <textarea id="pdf-extracted-text" rows="5"
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-300 focus:outline-none focus:border-sky-500"></textarea>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-gemini-generate-material" onclick="generateMaterialWithGemini()"
+              class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-emerald-500 hover:from-amber-400 hover:to-emerald-400 text-slate-950 text-xs font-extrabold transition cursor-pointer shadow-lg">
+              ✨ Generar Sprints, ELI5 y Fórmulas con Gemini
+            </button>
+            <button type="button" onclick="copyMasterPromptWithText()"
+              class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 text-xs font-bold transition cursor-pointer">
+              📋 Copiar Prompt Manual
+            </button>
+            <button type="button" onclick="openImportModal()"
+              class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold transition cursor-pointer">
+              📥 Pegar JSON
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Buscador y Agregar Ficha Manual -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <input type="text" id="theory-search" oninput="renderTheoryAndAccounts()" placeholder="🔍 Buscar concepto teórico, regla o cuenta..."
+          class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500" />
+        <button type="button" onclick="toggleAddTheoryForm()"
+          class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 transition cursor-pointer">
+          + Nueva Ficha Teórica
+        </button>
+      </div>
+
+      <!-- Formulario Nueva Ficha Teórica -->
+      <div id="add-theory-form" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+        <h3 class="font-serif text-sm font-bold text-white">Agregar Ficha Conceptual</h3>
+        <input type="text" id="new-theory-title" placeholder="Título del concepto (ej: Principio de Devengado)"
+          class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white" />
+        <textarea id="new-theory-formal" rows="3" placeholder="Definición técnica / criterio de cátedra..."
+          class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white"></textarea>
+        <textarea id="new-theory-eli5" rows="2" placeholder="Explicación simple (ELI5 / Analogía cotidiana)..."
+          class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-amber-200"></textarea>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="toggleAddTheoryForm()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">Cancelar</button>
+          <button type="button" onclick="saveNewTheoryCard()" class="px-4 py-1.5 rounded-lg bg-emerald-600 text-xs font-bold text-white">Guardar Ficha</button>
+        </div>
+      </div>
+
+      <!-- Grid de Fichas Teóricas -->
+      <div id="theory-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- Plan de Cuentas -->
+      <div id="accounts-plan-section" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-serif text-base font-bold text-white">📒 Plan de Cuentas de Referencia</h3>
+          <div class="flex items-center gap-2">
+            <input type="text" id="new-account-input" placeholder="Nueva cuenta..."
+              class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white" />
+            <button type="button" onclick="addNewAccount()"
+              class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold cursor-pointer">+ Sumar</button>
+          </div>
+        </div>
+        <div id="accounts-tags-list" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------- -->
+    <!-- VISTA 3: FÓRMULAS & CÁLCULOS CLAVE                      -->
+    <!-- ------------------------------------------------------- -->
+    <section id="view-formulas" class="hidden space-y-5 animate-enter">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-5">
+        <div>
+          <h2 class="font-serif text-lg sm:text-xl font-bold text-white">∑ Fórmulas & Cálculos Clave</h2>
+          <p class="text-xs text-slate-400">Ecuaciones críticas con desglose de 1 línea por variable (qué incluye y qué excluye).</p>
+        </div>
+        <button type="button" onclick="toggleAddFormulaForm()"
+          class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition cursor-pointer">
+          + Agregar Fórmula
+        </button>
+      </div>
+
+      <div id="add-formula-form" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+        <input type="text" id="new-formula-title" placeholder="Nombre del cálculo (ej: Devengamiento Mensual de Póliza)"
+          class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white" />
+        <input type="text" id="new-formula-eq" placeholder="Ecuación (ej: Pérdida = (Prima Neta sin IVA / Meses Vigencia) × Meses Transcurridos)"
+          class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-mono text-amber-300" />
+        <textarea id="new-formula-vars" rows="3" placeholder="Desglose (1 línea por variable, ej: Prima Neta = Total factura dividido 1,22. No incluir IVA.)"
+          class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-slate-200"></textarea>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="toggleAddFormulaForm()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">Cancelar</button>
+          <button type="button" onclick="saveNewFormula()" class="px-4 py-1.5 rounded-lg bg-emerald-600 text-xs font-bold text-white">Guardar Fórmula</button>
+        </div>
+      </div>
+
+      <div id="formulas-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ------------------------------------------------------- -->
+    <!-- VISTA 4: PARCIALES PASADOS (SIMULACRO 1-A-1 Y COMPARADOR) -->
+    <!-- ------------------------------------------------------- -->
+    <section id="view-exams" class="hidden space-y-5 animate-enter">
+      <!-- Cabecera de Selección, Temporizador y Modo -->
+      <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex-1 min-w-[210px]">
+            <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1">Parcial / Revisión Seleccionada</label>
+            <select id="exam-selector" onchange="selectExam(this.value)"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:border-purple-500"></select>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="toggleAddExamForm()"
+              class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer">
+              + Agregar Parcial Pasado
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de Temporizador Propio del Parcial + Selector de Modo -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800">
+          <!-- Temporizador de Parcial (hasta 3 horas) -->
+          <div class="flex flex-wrap items-center gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+            <span class="text-xs font-bold text-purple-300">⏱️ Parcial:</span>
+            <span id="exam-timer-display" class="font-mono text-base sm:text-lg font-bold text-white tabular-nums px-1">45:00</span>
+            <div id="exam-fav-timers" class="flex items-center gap-1"></div>
+            <button type="button" id="exam-timer-toggle-btn" onclick="toggleExamTimer()"
+              class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold cursor-pointer">
+              ▶ Iniciar
+            </button>
+            <button type="button" onclick="resetExamTimer()"
+              class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs cursor-pointer">
+              ↺
+            </button>
+          </div>
+
+          <!-- Alternar Vista 1-a-1 vs Comparador Completo -->
+          <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+            <button type="button" id="btn-mode-interactive" onclick="setExamViewMode('interactive')"
+              class="px-3 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-bold transition cursor-pointer">
+              🎯 Modo 1 Ejercicio por Vez
+            </button>
+            <button type="button" id="btn-mode-sidebyside" onclick="setExamViewMode('sidebyside')"
+              class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white text-xs font-semibold transition cursor-pointer">
+              ⚖️ Vista Completa
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulario + Agregar Parcial Pasado (con PDF Letra + PDF Solución) -->
+      <div id="add-exam-form" class="hidden bg-slate-900 border border-purple-500/40 rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif text-base font-bold text-white">Cargar Parcial o Revisión Pasada</h3>
+          <button type="button" onclick="toggleAddExamForm()" class="text-slate-400 hover:text-white text-xs">✕ Cerrar</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input type="text" id="new-exam-title" placeholder="Título (ej: 1ra Revisión 2024 - C10)"
+            class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white" />
+          <input type="text" id="new-exam-pattern" placeholder="Temas clave (ej: Seguros, Deudores, Balancete)"
+            class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white" />
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 1. Letra del Parcial -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-bold text-amber-300">1. Letra / Consigna del Parcial</label>
+              <label class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-sky-300 cursor-pointer">
+                📄 Subir PDF Letra
+                <input type="file" accept=".pdf,.txt" class="hidden" onchange="handleExamFileUpload(event, 'prompt')" />
+              </label>
+            </div>
+            <textarea id="new-exam-prompt" rows="6" placeholder="Pegá aquí la letra o subí el PDF del parcial..."
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200"></textarea>
+          </div>
+
+          <!-- 2. Solución Oficial de Cátedra -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-bold text-emerald-300">2. Solución Oficial de Cátedra</label>
+              <label class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-emerald-300 cursor-pointer">
+                📄 Subir PDF Solución
+                <input type="file" accept=".pdf,.txt" class="hidden" onchange="handleExamFileUpload(event, 'solution')" />
+              </label>
+            </div>
+            <textarea id="new-exam-solution" rows="6" placeholder="Pegá aquí la solución oficial o subí el PDF de pauta..."
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200"></textarea>
+          </div>
+        </div>
+
+        <div id="exam-upload-status" class="hidden text-xs font-mono text-sky-300"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="parseAndSaveExamWithGemini()"
+              class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-emerald-600 hover:from-purple-500 hover:to-emerald-500 text-white text-xs font-extrabold shadow-lg cursor-pointer">
+              ✨ Procesar Parcial + Solución con Gemini
+            </button>
+            <button type="button" onclick="copyExamPromptForAI()"
+              class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 text-xs font-bold cursor-pointer">
+              📋 Copiar Prompt Manual
+            </button>
+          </div>
+          <button type="button" onclick="saveNewExam()"
+            class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold cursor-pointer">
+            ✓ Guardar sin IA (Local)
+          </button>
+        </div>
+      </div>
+
+      <!-- MODO A: SIMULACRO INTERACTIVO 1 EJERCICIO POR VEZ -->
+      <div id="exam-interactive-container" class="bg-slate-900/95 border border-slate-800 rounded-2xl p-5 sm:p-7 space-y-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div class="flex items-center gap-2">
+            <span id="exam-step-counter" class="font-serif text-base sm:text-lg font-bold text-white">Pregunta 1 de 1</span>
+            <span id="exam-step-type-badge" class="px-2.5 py-0.5 rounded-lg bg-purple-500/15 border border-purple-500/30 text-purple-300 text-xs font-bold">Desarrollo</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="exam-step-score" class="text-xs font-mono text-slate-400">Revisados: 0</span>
+            <button type="button" onclick="toggleExamStepSolution()"
+              class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-300 cursor-pointer">
+              👁️ Ver Pauta Oficial
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de progreso del parcial -->
+        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="exam-step-progress-bar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-300" style="width: 100%"></div>
+        </div>
+
+        <!-- Diseño Lado a Lado: Pregunta Activa (Izquierda) + Resolución Oficial de esa Pregunta (Derecha) -->
+        <div id="exam-step-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Columna Izquierda: Consigna + Resolución del Estudiante -->
+          <div id="exam-step-left-col" class="lg:col-span-12 space-y-4">
+            <!-- Enunciado formateado jerárquicamente -->
+            <div id="exam-step-prompt" class="space-y-3 text-sm sm:text-base text-slate-100 leading-relaxed"></div>
+
+            <!-- Interacción dinámica según tipo detectado -->
+            <div id="exam-step-mc" class="hidden space-y-2.5 pt-2"></div>
+
+            <div id="exam-step-numeric" class="hidden space-y-2 pt-2">
+              <label class="block text-xs font-bold text-amber-300">Tu resultado numérico ($ / unidades):</label>
+              <input type="text" id="exam-step-numeric-input" placeholder="Ej: 1.500"
+                class="w-full sm:w-64 bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 font-mono text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+
+            <div id="exam-step-journal" class="hidden space-y-3 pt-2">
+              <div class="overflow-x-auto border border-slate-800 rounded-xl bg-slate-950/80">
+                <table class="w-full min-w-[500px] text-left border-collapse font-mono">
+                  <thead>
+                    <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400 bg-slate-900/80">
+                      <th class="p-2.5 w-20">Fecha</th>
+                      <th class="p-2.5">Cuenta</th>
+                      <th class="p-2.5 w-28 text-right text-emerald-400">Debe ($)</th>
+                      <th class="p-2.5 w-28 text-right text-amber-400">Haber ($)</th>
+                      <th class="p-2.5 w-9"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="exam-journal-body" class="divide-y divide-slate-800/70 text-xs sm:text-sm"></tbody>
+                </table>
+              </div>
+              <button type="button" onclick="addExamJournalRow()"
+                class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer">
+                + Agregar fila de asiento
+              </button>
+            </div>
+
+            <div id="exam-step-notes-wrap" class="space-y-1.5 pt-2">
+              <label class="block text-xs font-semibold text-slate-400">Borrador / Cálculos auxiliares de este punto:</label>
+              <textarea id="exam-step-notes" rows="3" oninput="saveCurrentExamStepAnswer()" placeholder="Anotá tus cálculos o asientos aquí antes de mirar la pauta..."
+                class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-purple-500"></textarea>
+            </div>
+          </div>
+
+          <!-- Columna Derecha: Pauta Oficial del Ejercicio Actual (Junto a la Pregunta) -->
+          <div id="exam-step-solution-box" class="hidden lg:col-span-5 bg-emerald-950/30 border border-emerald-500/40 rounded-2xl p-4 sm:p-5 space-y-2.5 lg:sticky lg:top-20">
+            <div class="flex items-center justify-between border-b border-emerald-500/25 pb-2">
+              <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-emerald-300">✓ Resolución de esta Pregunta</h4>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="editCurrentExamStepSolution()" class="text-[11px] text-amber-300 hover:text-amber-200 cursor-pointer">✏️ Editar</button>
+                <button type="button" onclick="toggleExamStepSolution()" class="text-[11px] text-slate-400 hover:text-white cursor-pointer">Ocultar</button>
+              </div>
+            </div>
+            <div id="exam-step-solution-content" class="text-xs sm:text-sm text-slate-200 space-y-2.5 leading-relaxed max-h-[65vh] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Navegación entre preguntas -->
+        <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+          <button type="button" id="btn-exam-prev" onclick="prevExamStep()"
+            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs font-bold text-slate-200 cursor-pointer">
+            ← Anterior
+          </button>
+          <button type="button" id="btn-exam-next" onclick="nextExamStep()"
+            class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-bold text-white cursor-pointer">
+            Siguiente →
+          </button>
+        </div>
+      </div>
+
+      <!-- MODO B: COMPARADOR COMPLETO LADO A LADO -->
+      <div id="exam-sidebyside-container" class="hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <h3 class="font-serif text-base font-bold text-amber-300">1. Letra Completa del Parcial</h3>
+            <div id="exam-full-prompt" class="text-xs sm:text-sm text-slate-200 space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+            <div class="space-y-1.5 pt-2 border-t border-slate-800">
+              <label class="text-xs font-bold text-slate-300">2. Tu Resolución Completa</label>
+              <textarea id="exam-user-attempt" rows="6" oninput="saveExamUserAttempt()" placeholder="Volcá aquí tu resolución..."
+                class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-200"></textarea>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-serif text-base font-bold text-emerald-300">3. Solución Oficial</h3>
+              <button type="button" onclick="toggleFullOfficialSolution()"
+                class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
+                👁️ Mostrar / Ocultar
+              </button>
+            </div>
+            <div id="exam-full-solution" class="hidden text-xs sm:text-sm text-slate-200 space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+            <div class="space-y-1.5 pt-2 border-t border-slate-800">
+              <label class="text-xs font-bold text-rose-300">📌 Patrón o trampa detectada para el examen:</label>
+              <input type="text" id="exam-trap-note" oninput="saveExamTrapNote()" placeholder="Ej: Ojo con la fecha de inicio de vigencia vs fecha de pago..."
+                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-amber-200" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- CALCULADORA FLOTANTE DE CINTA (NUMPAD + EXPRESIONES)      -->
+  <!-- ========================================================= -->
+  <div id="floating-calc" class="hidden fixed top-20 right-3 sm:right-4 z-40 w-[calc(100vw-1.5rem)] max-w-[18.5rem] bg-slate-900/95 backdrop-blur-md border border-emerald-500/40 rounded-2xl shadow-2xl overflow-hidden">
+    <div id="calc-header" class="bg-slate-950 px-3.5 py-2.5 border-b border-slate-800 flex items-center justify-between cursor-move select-none">
+      <span class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">🧮 Calculadora Contable</span>
+      <button type="button" onclick="toggleCalculator()" class="text-slate-400 hover:text-white text-xs px-1.5">✕</button>
+    </div>
+    <div class="p-3 space-y-2.5">
+      <div id="calc-tape" class="h-14 overflow-y-auto bg-slate-950/90 border border-slate-800 rounded-lg p-2 text-[11px] font-mono text-slate-400 space-y-0.5"></div>
+      <input type="text" id="calc-display" placeholder="0" onkeydown="if(event.key==='Enter') evaluateCalc()"
+        class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-right font-mono text-lg font-bold text-white focus:outline-none focus:border-emerald-500" />
+      <div class="grid grid-cols-4 gap-1.5 font-mono text-xs font-bold">
+        <button type="button" onclick="clearCalc()" class="p-2.5 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30">C</button>
+        <button type="button" onclick="appendCalc('/1.22')" class="p-2.5 rounded-lg bg-slate-800 text-amber-300 hover:bg-slate-700">/1.22</button>
+        <button type="button" onclick="appendCalc('*0.22')" class="p-2.5 rounded-lg bg-slate-800 text-amber-300 hover:bg-slate-700">IVA</button>
+        <button type="button" onclick="appendCalc('/')" class="p-2.5 rounded-lg bg-slate-800 text-emerald-300 hover:bg-slate-700">÷</button>
+
+        <button type="button" onclick="appendCalc('7')" class="p-2.5 rounded-lg bg-slate-800/80 text-white hover:bg-slate-700">7</button>
+        <button type="button" onclick="appendCalc('8')" class="p-2.5 rounded-lg bg-slate-800/80 text-white hover:bg-slate-700">8</button>
+        <button type="button" onclick="appendCalc('9')" class="p-2.5 rounded-lg bg-slate-800/80 text-white hover:bg-slate-700">9</button>
+        <button type="button" onclick="appendCalc('*')" class="p-2.5 rounded-lg bg-slate-800 text-emerald-300 hover:bg-slate-700">×</button>
+
+        <button type="button" onclick="appendCalc('4')" class="p-2.5 rounded-lg bg-slate-800/80 text-white hover:bg-slate-700">4</button>
+        <button type="button" onclick="appendCalc('5')" class="p-2.5 rounded-lg bg-slate-800/80 text-white hover:bg-slate-700">5</button>
+        <button type="button" onclick="appendCalc('6')" class="p-2.5 rounded-lg bg-slate-800/80 text-white hover:bg-slate-700">6</button>
+        <button type="button" onclick="appendCalc('-')" class="p-2.5 rounded-lg bg-slate-800 text-emerald-300 hover:bg-slate-700">−</button>
+
+        <button type="button" onclick="appendCalc('1')" class="p-2.5 rounded-lg bg-slate-800/80 text-white hover:bg-slate-700">1</button>
+        <button type="button" onclick="appendCalc('2')" class="p-2.5 rounded-lg bg-slate-800/80 text-white hover:bg-slate-700">2</button>
+        <button type="button" onclick="appendCalc('3')" class="p-2.5 rounded-lg bg-slate-800/80 text-white hover:bg-slate-700">3</button>
+        <button type="button" onclick="appendCalc('+')" class="p-2.5 rounded-lg bg-slate-800 text-emerald-300 hover:bg-slate-700">+</button>
+
+        <button type="button" onclick="appendCalc('0')" class="col-span-2 p-2.5 rounded-lg bg-slate-800/80 text-white hover:bg-slate-700">0</button>
+        <button type="button" onclick="appendCalc('.')" class="p-2.5 rounded-lg bg-slate-800/80 text-white hover:bg-slate-700">.</button>
+        <button type="button" onclick="evaluateCalc()" class="p-2.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-500">=</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: OPCIONES GLOBALES (TEMPORIZADORES, SONIDO, JSON) -->
+  <!-- ========================================================= -->
+  <div id="options-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-5 shadow-2xl my-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-serif text-lg font-bold text-white">⚙️ Configuración Académica</h3>
+        <button type="button" onclick="closeOptionsModal()" class="text-slate-400 hover:text-white text-sm px-2">✕</button>
+      </div>
+
+      <!-- 1. Tiempos Favoritos de Parcial (Máx 180 min) -->
+      <div class="space-y-2">
+        <label class="block text-xs font-bold text-purple-300">⏱️ 3 Tiempos Favoritos para Parciales (minutos, máx. 180)</label>
+        <div class="grid grid-cols-3 gap-2">
+          <input type="number" id="opt-exam-fav-1" min="1" max="180" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-white text-center" />
+          <input type="number" id="opt-exam-fav-2" min="1" max="180" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-white text-center" />
+          <input type="number" id="opt-exam-fav-3" min="1" max="180" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-white text-center" />
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <input type="number" id="opt-exam-custom-now" min="1" max="180" placeholder="Fijar minutos ahora (1-180)"
+            class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs font-mono text-white" />
+          <button type="button" onclick="applyCustomExamMinutes()" class="px-3 py-1.5 rounded-xl bg-purple-600 text-white text-xs font-bold cursor-pointer">Aplicar</button>
+        </div>
+      </div>
+
+      <!-- 2. Tiempos Favoritos de Pomodoro y Descansos -->
+      <div class="space-y-2 border-t border-slate-800 pt-3">
+        <label class="block text-xs font-bold text-rose-300">🍅 3 Tiempos Favoritos de Pomodoro (minutos)</label>
+        <div class="grid grid-cols-3 gap-2">
+          <input type="number" id="opt-pomo-fav-1" min="5" max="120" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-white text-center" />
+          <input type="number" id="opt-pomo-fav-2" min="5" max="120" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-white text-center" />
+          <input type="number" id="opt-pomo-fav-3" min="5" max="120" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-white text-center" />
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1 text-[11px]">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 space-y-1">
+            <span class="text-slate-400 block">Si Pomodoro ≤ 30m (corto/largo):</span>
+            <div class="flex gap-1.5">
+              <input type="number" id="opt-break-le30-short" min="1" max="30" class="w-1/2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-mono text-white text-center" />
+              <input type="number" id="opt-break-le30-long" min="1" max="60" class="w-1/2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-mono text-white text-center" />
+            </div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 space-y-1">
+            <span class="text-slate-400 block">Si Pomodoro &gt; 30m (corto/largo):</span>
+            <div class="flex gap-1.5">
+              <input type="number" id="opt-break-gt30-short" min="1" max="45" class="w-1/2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-mono text-white text-center" />
+              <input type="number" id="opt-break-gt30-long" min="1" max="90" class="w-1/2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-mono text-white text-center" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Conexión Opcional con Gemini API (Guardada solo en este navegador) -->
+      <div class="space-y-2 border-t border-slate-800 pt-3">
+        <div class="flex items-center justify-between">
+          <label class="block text-xs font-bold text-amber-300">✨ Gemini API Key (Opcional · Google AI Studio)</label>
+          <span id="gemini-key-status" class="text-[10px] font-mono text-slate-400">No configurada</span>
+        </div>
+        <input type="password" id="opt-gemini-api-key" placeholder="AIzaSy... (se guarda solo localmente en tu dispositivo)"
+          class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs font-mono text-emerald-300 focus:outline-none focus:border-amber-500" />
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          Habilita: separación automática de parciales + soluciones, generación directa de Sprints/ELI5 desde PDFs, explicación de errores y lectura de cuadernola manuscrita.
+        </p>
+      </div>
+
+      <!-- 4. Audio y Respaldo JSON -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3">
+        <button type="button" id="opt-sound-toggle-btn" onclick="toggleSound()"
+          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 cursor-pointer">
+          🔊 Efectos de Sonido: Activados
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="exportAllData()"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-300 cursor-pointer">
+            ⬇ Exportar Respaldo
+          </button>
+          <label class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-sky-300 cursor-pointer">
+            ⬆ Restaurar
+            <input type="file" accept=".json" class="hidden" onchange="importAllData(event)" />
+          </label>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="saveOptionsSettings()"
+          class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold cursor-pointer">
+          ✓ Guardar Configuración
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: BITÁCORA OBLIGATORIA AL CERRAR POMODORO          -->
+  <!-- ========================================================= -->
+  <div id="pomo-reflection-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-rose-500/50 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="space-y-1">
+        <span id="pomo-modal-badge" class="px-2.5 py-0.5 rounded-md bg-rose-500/20 text-rose-300 font-mono text-xs font-bold">Bloque Completado</span>
+        <h3 class="font-serif text-xl font-bold text-white">🍅 Cierre de Bloque Pomodoro</h3>
+        <p class="text-xs text-slate-400">Antes de iniciar tu descanso, anotá en 2 líneas qué hiciste y qué aprendiste.</p>
+      </div>
+
+      <textarea id="pomo-reflection-input" rows="3" placeholder="Ej: Resolví 2 ejercicios de devengamiento de seguros y entendí que el IVA no entra en la póliza a devengar..."
+        class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs sm:text-sm text-white focus:outline-none focus:border-rose-500"></textarea>
+
+      <button type="button" onclick="submitPomodoroReflection()"
+        class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold cursor-pointer">
+        ✓ Guardar Bitácora e Iniciar Descanso (<span id="pomo-next-break-mins">5</span> min)
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: AGREGAR NUEVA MATERIA A TCACADEMIC               -->
+  <!-- ========================================================= -->
+  <div id="new-subject-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-lg font-bold text-white">+ Nueva Asignatura</h3>
+        <button type="button" onclick="closeNewSubjectModal()" class="text-slate-400 hover:text-white text-xs">✕</button>
+      </div>
+      <div class="space-y-3">
+        <input type="text" id="new-subj-code" placeholder="Código corto (ej: E10, MAT1, DER)" maxlength="10"
+          class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-mono uppercase text-white" />
+        <input type="text" id="new-subj-name" placeholder="Nombre de la materia (ej: Introducción a la Microeconomía)"
+          class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white" />
+        <label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <input type="checkbox" id="new-subj-accounting" class="rounded text-amber-500" />
+          <span>Esta materia utiliza asientos contables (Libro Diario Debe/Haber)</span>
+        </label>
+      </div>
+      <button type="button" onclick="createNewSubject()"
+        class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold cursor-pointer">
+        Crear Asignatura
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 4: IMPORTAR JSON MAESTRO                            -->
+  <!-- ========================================================= -->
+  <div id="import-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-lg font-bold text-white">📥 Importar Material JSON</h3>
+        <button type="button" onclick="closeImportModal()" class="text-slate-400 hover:text-white text-xs">✕</button>
+      </div>
+      <p class="text-xs text-slate-400">Pegá aquí el JSON generado por Gemini o NotebookLM para sumar ejercicios, fichas teóricas con ELI5, fórmulas o parciales.</p>
+      <textarea id="import-json-textarea" rows="8" placeholder='{"exercises": [...], "theoryNotes": [...], "formulas": [...], "exams": [...]}'
+        class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono text-xs text-emerald-300"></textarea>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeImportModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs text-slate-300">Cancelar</button>
+        <button type="button" onclick="processMasterJsonImport()" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">Importar Todo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 5: SCANNER DE CUADERNOLA (OCR + DICTADO POR VOZ)    -->
+  <!-- ========================================================= -->
+  <div id="scanner-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl my-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-white">📷 Nexo Cuadernola → Digital</h3>
+          <p class="text-[11px] text-slate-400">Transcribí tus apuntes manuscritos por foto (OCR / Gemini Vision) o dictado rápido por voz.</p>
+        </div>
+        <button type="button" onclick="closeScannerModal()" class="text-slate-400 hover:text-white text-xs px-2">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <label class="px-3 py-2.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-emerald-500/20 hover:from-amber-500/30 hover:to-emerald-500/30 border border-amber-500/50 text-amber-200 text-xs font-bold text-center cursor-pointer transition">
+          ✨ Foto con Gemini Vision
+          <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleNotebookGeminiVision(event)" />
+        </label>
+        <label class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold text-center cursor-pointer transition">
+          📸 Foto OCR Local
+          <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleNotebookOCR(event)" />
+        </label>
+        <button type="button" id="voice-dictation-btn" onclick="toggleVoiceDictation()"
+          class="px-3 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-bold text-center cursor-pointer transition">
+          🎙️ Dictar por Voz
+        </button>
+      </div>
+
+      <div id="scanner-status" class="hidden text-xs font-mono text-amber-300 bg-slate-950 border border-slate-800 rounded-xl p-2.5"></div>
+
+      <textarea id="scanner-output-text" rows="5" placeholder="Aquí aparecerá el texto transcripto de tu cuadernola para editarlo antes de guardar..."
+        class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs sm:text-sm text-slate-200"></textarea>
+
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <button type="button" onclick="saveScannerToTheory()"
+          class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
+          💾 Guardar como Ficha Teórica
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TOAST DE NOTIFICACIONES                                   -->
+  <!-- ========================================================= -->
+  <div id="toast-banner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900 border border-amber-500/50 text-xs sm:text-sm font-semibold text-white shadow-2xl"></div>
+
+  <!-- ========================================================= -->
+  <!-- LÓGICA DE LA APLICACIÓN                                   -->
+  <!-- ========================================================= -->
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // -----------------------------------------------------------
+    // 1. MOTOR DE AUDIO SINTETIZADO (TONE.JS)
+    // -----------------------------------------------------------
+    let soundEnabled = localStorage.getItem('fcea_sound_enabled') !== 'false';
+    let toneSynth = null;
+    let bellSynth = null;
+    let audioUnlocked = false;
+
+    function unlockAudioOnFirstGesture() {
+      if (audioUnlocked || !window.Tone) return;
+      try {
+        if (Tone.context.state !== 'running') {
+          Tone.start();
+        }
+        audioUnlocked = true;
+      } catch (e) {}
+    }
+
+    ['pointerdown', 'touchstart', 'keydown'].forEach(evtName => {
+      window.addEventListener(evtName, unlockAudioOnFirstGesture, { once: true, passive: true });
+    });
+
+    function playSoundEffect(type) {
+      if (!soundEnabled || !window.Tone) return;
+      try {
+        if (Tone.context.state !== 'running') {
+          Tone.start().catch(() => {});
+        }
+        if (!toneSynth) {
+          toneSynth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.01, decay: 0.12, sustain: 0.05, release: 0.25 }
+          }).toDestination();
+          toneSynth.volume.value = -11;
+        }
+        const now = Tone.now();
+        if (type === 'click') {
+          toneSynth.triggerAttackRelease('C5', '32n', now);
+        } else if (type === 'hover') {
+          toneSynth.triggerAttackRelease('G5', '64n', now, 0.2);
+        } else if (type === 'sweep') {
+          const sweepNoise = new Tone.NoiseSynth({
+            noise: { type: 'pink' },
+            envelope: { attack: 0.14, decay: 0.28, sustain: 0.0, release: 0.2 }
+          });
+          const filter = new Tone.Filter({ frequency: 240, type: 'bandpass', Q: 3.5 }).toDestination();
+          sweepNoise.volume.value = -18;
+          sweepNoise.connect(filter);
+          sweepNoise.triggerAttackRelease('8n', now);
+          filter.frequency.exponentialRampToValueAtTime(1650, now + 0.35);
+          toneSynth.triggerAttackRelease(['D4', 'A4', 'E5'], '8n', now + 0.04, 0.28);
+          setTimeout(() => {
+            try { sweepNoise.dispose(); filter.dispose(); } catch (e) {}
+          }, 800);
+        } else if (type === 'select_subject') {
+          toneSynth.triggerAttackRelease('D5', '32n', now, 0.5);
+          toneSynth.triggerAttackRelease('A5', '16n', now + 0.05, 0.6);
+        } else if (type === 'success') {
+          toneSynth.triggerAttackRelease('E5', '16n', now);
+          toneSynth.triggerAttackRelease('G5', '16n', now + 0.08);
+        } else if (type === 'error') {
+          toneSynth.triggerAttackRelease('D3', '8n', now);
+        } else if (type === 'fanfare') {
+          toneSynth.triggerAttackRelease('C5', '16n', now);
+          toneSynth.triggerAttackRelease('E5', '16n', now + 0.09);
+          toneSynth.triggerAttackRelease('G5', '8n', now + 0.18);
+        } else if (type === 'classroom_bell') {
+          if (!bellSynth) {
+            bellSynth = new Tone.MetalSynth({
+              frequency: 320,
+              envelope: { attack: 0.002, decay: 1.1, release: 0.4 },
+              harmonicity: 5.1,
+              modulationIndex: 24,
+              resonance: 3200,
+              octaves: 1.2
+            }).toDestination();
+            bellSynth.volume.value = -10;
+          }
+          bellSynth.triggerAttackRelease('8n', now);
+          toneSynth.triggerAttackRelease(['B5', 'E6'], '4n', now + 0.02);
+        } else if (type === 'celebration_4') {
+          toneSynth.triggerAttackRelease(['C5', 'E5', 'G5'], '16n', now);
+          toneSynth.triggerAttackRelease(['D5', 'F#5', 'A5'], '16n', now + 0.13);
+          toneSynth.triggerAttackRelease(['E5', 'G#5', 'B5'], '16n', now + 0.26);
+          toneSynth.triggerAttackRelease(['G5', 'B5', 'D6', 'G6'], '2n', now + 0.40);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem('fcea_sound_enabled', soundEnabled);
+      updateSoundUI();
+      if (soundEnabled) playSoundEffect('click');
+    }
+
+    function updateSoundUI() {
+      const homeBtn = document.getElementById('home-sound-btn');
+      const optBtn = document.getElementById('opt-sound-toggle-btn');
+      if (homeBtn) homeBtn.textContent = soundEnabled ? '🔊' : '🔇';
+      if (optBtn) optBtn.textContent = soundEnabled ? '🔊 Efectos de Sonido: Activados' : '🔇 Efectos de Sonido: Silenciados';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimeout);
+      window._toastTimeout = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    // -----------------------------------------------------------
+    // 2. DATOS INICIALES POR DEFECTO (C10 Y C20)
+    // -----------------------------------------------------------
+    const DEFAULT_COURSES = {
+      C10: {
+        code: 'C10',
+        name: 'Conceptos Contables',
+        hasAccounting: true,
+        streak: 0,
+        failedIds: [],
+        accounts: [
+          'Caja', 'Banco c/c', 'Deudores por ventas', 'Mercaderías', 'Seguros pagados por adelantado',
+          'Alquileres pagados por adelantado', 'IVA compras', 'IVA ventas', 'Acreedores por compras',
+          'Sueldos a pagar', 'Capital', 'Ventas', 'Costo de ventas', 'Seguros perdidos',
+          'Alquileres perdidos', 'Sueldos y jornales', 'Intereses perdidos', 'Intereses perdidos a vencer'
+        ],
+        exercises: [
+          {
+            id: 'c10-ex-1',
+            topic: 'Devengamiento de Seguros',
+            type: 'journal',
+            hint: 'Recordá que el IVA (22%) es un crédito fiscal, NO integra el costo del seguro a devengar. Contá los meses transcurridos entre el inicio de vigencia y el cierre.',
+            prompt: 'El 01/10/2024 la empresa contrata una póliza de seguro contra incendio por 1 año con vigencia inmediata. Total factura: $ 14.640 ($ 12.000 + $ 2.640 IVA 22%), pagado con cheque del día.\nSe pide: Registrar el devengamiento al cierre de ejercicio 31/12/2024.',
+            expectedRows: [
+              { account: 'Seguros perdidos', debe: 3000, haber: 0 },
+              { account: 'Seguros pagados por adelantado', debe: 0, haber: 3000 }
+            ],
+            explanation: 'Prima neta = $ 12.000 / 12 meses = $ 1.000/mes. Del 01/10 al 31/12 transcurrieron 3 meses → $ 3.000 de pérdida devengada.'
+          },
+          {
+            id: 'c10-ex-2',
+            topic: 'Ecuación Patrimonial',
+            type: 'mc',
+            hint: 'Activo = Pasivo + Patrimonio Neto. Si aumenta un Activo sin variar el Pasivo, aumenta el Patrimonio.',
+            prompt: 'Si durante un ejercicio económico el Activo aumenta en $ 50.000 y el Pasivo disminuye en $ 15.000 (sin aportes ni retiros de propietarios), ¿cuál fue el resultado del ejercicio?',
+            options: [
+              'Ganancia de $ 35.000',
+              'Ganancia de $ 65.000',
+              'Pérdida de $ 35.000',
+              'Ganancia de $ 50.000'
+            ],
+            correctIndex: 1,
+            explanation: 'ΔPN = ΔA − ΔP = +50.000 − (−15.000) = +$ 65.000 (Ganancia).'
+          },
+          {
+            id: 'c10-ex-3',
+            topic: 'Costo de Ventas',
+            type: 'journal',
+            hint: 'Toda venta de mercaderías requiere dos asientos: uno por el ingreso (precio de venta + IVA) y otro por el costo (salida de stock).',
+            prompt: 'Se venden mercaderías al contado por $ 10.000 + IVA 22% ($ 12.200 total en efectivo). El costo de las mercaderías vendidas es de $ 6.500.\nSe pide: Registrar únicamente el asiento del Costo de Ventas.',
+            expectedRows: [
+              { account: 'Costo de ventas', debe: 6500, haber: 0 },
+              { account: 'Mercaderías', debe: 0, haber: 6500 }
+            ],
+            explanation: 'Se debita la cuenta de pérdida "Costo de ventas" por $ 6.500 y se acredita el activo "Mercaderías" por $ 6.500.'
+          }
+        ],
+        theoryNotes: [
+          {
+            id: 'th-1',
+            title: 'Principio de lo Devengado',
+            formal: 'Los efectos de las transacciones y demás sucesos se reconocen cuando ocurren (y no cuando se recibe o paga dinero u otro equivalente al efectivo), informándose en los estados contables de los períodos con los cuales se relacionan.',
+            eli5: 'No importa cuándo pagás o cobrás la plata: la ganancia o la pérdida se anota en el mes en que realmente usaste el servicio o entregaste el producto.'
+          },
+          {
+            id: 'th-2',
+            title: 'Tratamiento del IVA en Gastos y Activos',
+            formal: 'En empresas contribuyentes de IVA, el impuesto facturado en compras de bienes y servicios constituye un crédito fiscal (IVA Compras) y no forma parte del costo del activo ni del gasto a devengar.',
+            eli5: 'El IVA es plata que le adelantás a la DGI, no es parte del precio real del seguro ni de la mercadería. Siempre sacalo antes de dividir por meses.'
+          }
+        ],
+        formulas: [
+          {
+            id: 'fm-1',
+            title: 'Devengamiento Mensual de Seguros / Alquileres',
+            equation: 'Pérdida Devengada = (Importe Neto sin IVA ÷ Meses de Vigencia) × Meses Transcurridos',
+            variables: [
+              'Importe Neto sin IVA: Total de la factura ÷ 1,22 (nunca incluir el IVA en el cálculo).',
+              'Meses de Vigencia: Duración total cubierta por la póliza o contrato (ej: 12 meses).',
+              'Meses Transcurridos: Desde la fecha de inicio de vigencia hasta la fecha de cierre de balance.'
+            ]
+          }
+        ],
+        exams: [
+          {
+            id: 'ex-c10-sample',
+            title: 'Ejemplo · 1ra Revisión C10',
+            pattern: 'Seguros · Documentos a cobrar · Devengamiento',
+            prompt: 'Pregunta 1\nA fecha de cierre de ejercicio económico 30/11/2024, se obtienen los siguientes datos relacionados a la póliza de seguros de un camión, propiedad de la empresa, que utiliza para transportar mercaderías:\nVigencia: 3 años iniciando el 01/11/2021\nPrima: $ 4.500\nPagos: 3 cuotas anuales, pagas el 15/6 de cada año de iniciado el seguro.\nDetermine el importe de la pérdida por "Seguros" al 30/11/2024 por este concepto.\n\nPregunta 2\nEn la empresa INTEREST S.A. se identifica un vale a cobrar firmado el 01/09/2024 por $ 24.000 que incluye $ 2.400 de intereses por 6 meses.\nSe pide: Calcular los intereses ganados al cierre 30/11/2024.',
+            solution: 'Pregunta 1:\nLa póliza tiene vigencia de 3 años (36 meses) desde el 01/11/2021, por lo tanto venció el 31/10/2024.\nEn el ejercicio económico 01/12/2023 al 30/11/2024 transcurrieron 11 meses de vigencia (diciembre 2023 a octubre 2024).\nCuota mensual = $ 4.500 / 36 = $ 125/mes.\nPérdida por Seguros = 11 × $ 125 = $ 1.375.\n\nPregunta 2:\nInterés mensual = $ 2.400 / 6 = $ 400/mes.\nDe 01/09/2024 a 30/11/2024 transcurrieron 3 meses → Intereses ganados = $ 1.200.',
+            userAttempt: '',
+            trapNote: 'Las fechas de pago de cuotas (15/6) son un distractor; el devengamiento sigue estrictamente la vigencia de la póliza.'
+          }
+        ]
+      },
+      C20: {
+        code: 'C20',
+        name: 'Contabilidad General I',
+        hasAccounting: true,
+        streak: 0,
+        failedIds: [],
+        accounts: [
+          'Caja', 'Banco c/c', 'Valores a depositar', 'Fondo Fijo', 'Deudores por ventas',
+          'Previsión para deudores incobrables', 'Mercaderías', 'Bienes de Uso',
+          'Amortización acumulada Bienes de Uso', 'Amortizaciones', 'Deudores incobrables',
+          'Diferencia de cambio', 'Acreedores por compras', 'Capital', 'Resultados acumulados'
+        ],
+        exercises: [
+          {
+            id: 'c20-ex-1',
+            topic: 'Arqueo de Caja y Fondo Fijo',
+            type: 'journal',
+            hint: 'Los comprobantes de gastos encontrados dentro del Fondo Fijo deben contabilizarse como pérdida al momento de la rendición o cierre.',
+            prompt: 'Al cierre de ejercicio se arquea el Fondo Fijo (saldo contable $ 5.000) y se encuentran: billetes por $ 3.200 y un recibo de UTE pagado por $ 1.800 (exento de IVA).\nSe pide: Registrar el ajuste de los gastos rendidos.',
+            expectedRows: [
+              { account: 'Gastos generales', debe: 1800, haber: 0 },
+              { account: 'Fondo Fijo', debe: 0, haber: 1800 }
+            ],
+            explanation: 'Se reconoce el gasto por $ 1.800 contra la disminución de Fondo Fijo, dejando el saldo real en $ 3.200.'
+          }
+        ],
+        theoryNotes: [
+          {
+            id: 'th-c20-1',
+            title: 'Conciliación Bancaria: Partidas Temporarias vs Permanentes',
+            formal: 'Las diferencias temporarias (cheques emitidos no presentados al cobro, depósitos en tránsito) no generan asientos de ajuste. Solo se registran las diferencias permanentes (débitos bancarios, comisiones, errores propios).',
+            eli5: 'Si vos ya anotaste el cheque y el proveedor todavía no fue al banco a cobrarlo, no hagas ningún asiento: el banco se va a enterar solo cuando vaya.'
+          }
+        ],
+        formulas: [
+          {
+            id: 'fm-c20-1',
+            title: 'Amortización Lineal Anual de Bienes de Uso',
+            equation: 'Cuota Anual = (Valor de Origen − Valor Residual) ÷ Años de Vida Útil',
+            variables: [
+              'Valor de Origen: Precio de compra contado + gastos necesarios hasta ponerlo en funcionamiento.',
+              'Valor Residual: Estimación de recuperabilidad al finalizar su vida útil.'
+            ]
+          }
+        ],
+        exams: []
+      }
+    };
+
+    // -----------------------------------------------------------
+    // 3. ESTADO GLOBAL Y PERSISTENCIA
+    // -----------------------------------------------------------
+    let allCourses = {};
+    let activeCourse = localStorage.getItem('fcea_active_course') || 'C10';
+    let courseState = null;
+    let currentView = 'home';
+
+    let appSettings = JSON.parse(localStorage.getItem('fcea_app_settings') || 'null') || {
+      examFavorites: [30, 60, 120],
+      pomoFavorites: [25, 45, 60],
+      breakLe30Short: 5,
+      breakLe30Long: 15,
+      breakGt30Short: 10,
+      breakGt30Long: 30,
+      geminiApiKey: ''
+    };
+
+    // -----------------------------------------------------------
+    // MOTOR GEMINI API (OPCIONAL CON FALLBACK OFFLINE)
+    // -----------------------------------------------------------
+    function getGeminiApiKey() {
+      return (appSettings.geminiApiKey || localStorage.getItem('fcea_gemini_key') || '').trim();
+    }
+
+    async function callGeminiAPI({ userPrompt, systemPrompt = '', jsonSchema = null, inlineImage = null }) {
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) {
+        openOptionsModal();
+        showToast('Pegá tu Gemini API Key en ⚙️ Opciones para usar funciones con IA.');
+        throw new Error('NO_API_KEY');
+      }
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const parts = [{ text: userPrompt }];
+      if (inlineImage) {
+        parts.push({ inlineData: { mimeType: inlineImage.mimeType, data: inlineImage.data } });
+      }
+
+      const payload = {
+        contents: [{ role: 'user', parts }]
+      };
+      if (systemPrompt) {
+        payload.systemInstruction = { parts: [{ text: systemPrompt }] };
+      }
+      if (jsonSchema) {
+        payload.generationConfig = {
+          responseMimeType: 'application/json',
+          responseSchema: jsonSchema
+        };
+      }
+
+      let lastErr = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData?.error?.message || `HTTP ${res.status}`);
+          }
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Respuesta vacía de Gemini');
+          return jsonSchema ? JSON.parse(text) : text;
+        } catch (err) {
+          lastErr = err;
+          if (attempt < 2) await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+        }
+      }
+      throw lastErr;
+    }
+
+    function initStorage() {
+      const saved = localStorage.getItem('fcea_courses_v2');
+      if (saved) {
+        try {
+          allCourses = JSON.parse(saved);
+        } catch (e) {
+          allCourses = JSON.parse(JSON.stringify(DEFAULT_COURSES));
+        }
+      } else {
+        allCourses = JSON.parse(JSON.stringify(DEFAULT_COURSES));
+        saveAllCourses();
+      }
+      if (!allCourses[activeCourse]) {
+        activeCourse = Object.keys(allCourses)[0] || 'C10';
+      }
+      courseState = allCourses[activeCourse];
+    }
+
+    function saveAllCourses() {
+      localStorage.setItem('fcea_courses_v2', JSON.stringify(allCourses));
+    }
+
+    function loadCourseData(code) {
+      if (!allCourses[code]) return;
+      activeCourse = code;
+      localStorage.setItem('fcea_active_course', code);
+      courseState = allCourses[code];
+      updateStreakUI();
+      renderSubjectHub();
+      renderTheoryAndAccounts();
+      renderFormulas();
+      initExamsView();
+    }
+
+    // -----------------------------------------------------------
+    // 4. FORMATEADOR TIPOGRÁFICO JERÁRQUICO GLOBAL
+    // -----------------------------------------------------------
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAcademicSyntax(rawText) {
+      if (!rawText) return '';
+      const lines = String(rawText).split(/\r?\n/);
+      let html = '';
+
+      lines.forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed) return;
+
+        // Títulos tipo Pregunta 1 / Ejercicio 1
+        if (/^(Pregunta|Ejercicio|Punto)\s*\d+/i.test(trimmed)) {
+          html += `<h4 class="font-serif text-base sm:text-lg font-bold text-amber-300 pt-1">${escapeHtml(trimmed)}</h4>`;
+          return;
+        }
+
+        // Consignas clave ("Se pide:", "Determine...", "Calcule...")
+        if (/^(Se pide:|Determine|Calcule|Registre|Indique)/i.test(trimmed)) {
+          html += `<p class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 font-semibold text-xs sm:text-sm">${escapeHtml(trimmed)}</p>`;
+          return;
+        }
+
+        // Datos clave con dos puntos (ej: "Vigencia: 3 años")
+        const kvMatch = trimmed.match(/^([A-Za-zÁÉÍÓÚÑáéíóúñ\s]{2,26}):\s*(.+)$/);
+        if (kvMatch) {
+          html += `<div class="flex flex-wrap items-baseline gap-1.5 text-xs sm:text-sm bg-slate-950/70 border border-slate-800/80 rounded-lg px-3 py-1.5">
+            <span class="font-bold text-amber-300">${escapeHtml(kvMatch[1])}:</span>
+            <span class="text-slate-200">${escapeHtml(kvMatch[2])}</span>
+          </div>`;
+          return;
+        }
+
+        // Listas numeradas o viñetas
+        if (/^(\d+[\.\)]|\-|\•)\s+/.test(trimmed)) {
+          html += `<p class="pl-4 border-l-2 border-slate-700 text-xs sm:text-sm text-slate-200">${escapeHtml(trimmed)}</p>`;
+          return;
+        }
+
+        // Párrafo normal con soporte para **negritas**
+        const formatted = escapeHtml(trimmed).replace(/\*\*(.+?)\*\*/g, '<strong class="text-white font-bold">$1</strong>');
+        html += `<p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${formatted}</p>`;
+      });
+
+      return html;
+    }
+
+    // -----------------------------------------------------------
+    // 5. NAVEGACIÓN Y MENÚ DESPLEGABLE CON BIRRETE (🎓)
+    // -----------------------------------------------------------
+    function toggleAcademicMenu(e) {
+      if (e) e.stopPropagation();
+      playSoundEffect('click');
+      const dd = document.getElementById('academic-dropdown');
+      const pomoPop = document.getElementById('pomodoro-popover');
+      if (pomoPop) pomoPop.classList.add('hidden');
+      if (dd) dd.classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', () => {
+      const dd = document.getElementById('academic-dropdown');
+      const pomoPop = document.getElementById('pomodoro-popover');
+      if (dd) dd.classList.add('hidden');
+      if (pomoPop) pomoPop.classList.add('hidden');
+    });
+
+    function navigateTo(view) {
+      currentView = view;
+      const dd = document.getElementById('academic-dropdown');
+      if (dd) dd.classList.add('hidden');
+
+      const homeView = document.getElementById('view-home');
+      const header = document.getElementById('app-top-header');
+      const main = document.getElementById('app-main-container');
+      const pomoPill = document.getElementById('pomodoro-pill-wrapper');
+
+      if (view === 'home') {
+        homeView.classList.remove('hidden');
+        header.classList.add('hidden');
+        main.classList.add('hidden');
+        renderHomeSubjects();
+        return;
+      }
+
+      homeView.classList.add('hidden');
+      header.classList.remove('hidden');
+      main.classList.remove('hidden');
+
+      // Ocultar Pomodoro dentro de Parciales para no mezclar relojes
+      if (pomoPill) {
+        if (view === 'exams') pomoPill.classList.add('hidden');
+        else pomoPill.classList.remove('hidden');
+      }
+
+      const views = ['hub', 'sprints', 'theory', 'formulas', 'exams'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== view);
+      });
+
+      const labels = {
+        hub: 'Panel de Materia',
+        sprints: 'Sprints (3 Ejercicios)',
+        theory: 'Teórico & ELI5',
+        formulas: 'Fórmulas Clave',
+        exams: 'Parciales Pasados'
+      };
+      document.getElementById('nav-current-course-tag').textContent = activeCourse;
+      document.getElementById('nav-current-view-label').textContent = labels[view] || 'Panel';
+
+      if (view === 'hub') renderSubjectHub();
+      if (view === 'sprints' && !currentSprintExercises.length) startNewSprint();
+      if (view === 'theory') renderTheoryAndAccounts();
+      if (view === 'formulas') renderFormulas();
+      if (view === 'exams') initExamsView();
+    }
+
+    // -----------------------------------------------------------
+    // 6. PANTALLA DE INICIO ESPACIAL (TCACADEMIC)
+    // -----------------------------------------------------------
+    function renderHomeSubjects() {
+      const grid = document.getElementById('home-subjects-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      Object.values(allCourses).forEach(subj => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.onmouseenter = () => playSoundEffect('hover');
+        card.onclick = () => {
+          playSoundEffect('select_subject');
+          loadCourseData(subj.code);
+          navigateTo('hub');
+        };
+        card.className = 'group bg-slate-950/85 hover:bg-slate-900/95 border border-slate-800/90 hover:border-amber-500/60 card-glow rounded-2xl p-6 text-left space-y-3 cursor-pointer transition';
+
+        const exCount = (subj.exercises || []).length;
+        const thCount = (subj.theoryNotes || []).length;
+        const examCount = (subj.exams || []).length;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-mono text-xs font-bold">${escapeHtml(subj.code)}</span>
+            <span class="text-xs font-mono text-slate-500 group-hover:text-amber-300 transition">Ingresar →</span>
+          </div>
+          <div>
+            <h2 class="font-serif text-lg sm:text-xl font-bold text-white group-hover:text-amber-100 transition">${escapeHtml(subj.name)}</h2>
+            <p class="text-xs text-slate-400 mt-1">${exCount} ejercicios · ${thCount} fichas · ${examCount} parcial(es)</p>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openNewSubjectModal() {
+      playSoundEffect('click');
+      document.getElementById('new-subject-modal').classList.remove('hidden');
+    }
+
+    function closeNewSubjectModal() {
+      document.getElementById('new-subject-modal').classList.add('hidden');
+    }
+
+    function createNewSubject() {
+      const code = document.getElementById('new-subj-code').value.trim().toUpperCase();
+      const name = document.getElementById('new-subj-name').value.trim();
+      const hasAccounting = document.getElementById('new-subj-accounting').checked;
+      if (!code || !name) {
+        showToast('Completá el código y el nombre de la asignatura.');
+        return;
+      }
+      allCourses[code] = {
+        code,
+        name,
+        hasAccounting,
+        streak: 0,
+        failedIds: [],
+        accounts: hasAccounting ? ['Caja', 'Banco c/c', 'Capital'] : [],
+        exercises: [],
+        theoryNotes: [],
+        formulas: [],
+        exams: []
+      };
+      saveAllCourses();
+      closeNewSubjectModal();
+      renderHomeSubjects();
+      playSoundEffect('success');
+      showToast(`Asignatura ${code} creada.`);
+    }
+
+    function renderSubjectHub() {
+      if (!courseState) return;
+      document.getElementById('hub-subject-code').textContent = activeCourse;
+      document.getElementById('hub-subject-title').textContent = courseState.name;
+      const failedLen = (courseState.failedIds || []).length;
+      document.getElementById('hub-subject-stats').textContent =
+        `Racha actual: ${courseState.streak || 0} · Ejercicios pendientes de repaso (M): ${failedLen}`;
+
+      document.getElementById('hub-card-sprints-badge').textContent = `${(courseState.exercises || []).length} ej.`;
+      document.getElementById('hub-card-theory-badge').textContent = `${(courseState.theoryNotes || []).length} fichas`;
+      document.getElementById('hub-card-formulas-badge').textContent = `${(courseState.formulas || []).length} fórmulas`;
+      document.getElementById('hub-card-exams-badge').textContent = `${(courseState.exams || []).length} parcial(es)`;
+      renderPomodoroLogs();
+    }
+
+    // -----------------------------------------------------------
+    // 7. MOTOR DE SPRINTS DE 3 EJERCICIOS + REPASO DE FALLADOS (M)
+    // -----------------------------------------------------------
+    let sprintCursor = 0;
+    let currentSprintExercises = [];
+    let sprintStepIndex = 0;
+    let sprintResults = [];
+    let selectedMcIndex = null;
+    let isReviewFailedMode = false;
+
+    function updateStreakUI() {
+      const badge = document.getElementById('streak-badge');
+      const count = document.getElementById('streak-count');
+      if (!badge || !count || !courseState) return;
+      const s = courseState.streak || 0;
+      count.textContent = s;
+      if (s >= 3) badge.classList.add('streak-glow');
+      else badge.classList.remove('streak-glow');
+
+      const failedLen = (courseState.failedIds || []).length;
+      const revBtn = document.getElementById('btn-review-failed');
+      const revLbl = document.getElementById('failed-count-label');
+      if (revBtn && revLbl) {
+        revLbl.textContent = failedLen;
+        revBtn.classList.toggle('hidden', failedLen === 0);
+      }
+    }
+
+    function startNewSprint() {
+      isReviewFailedMode = false;
+      document.getElementById('sprint-mode-pill').classList.add('hidden');
+      const pool = courseState.exercises || [];
+      if (pool.length === 0) {
+        document.getElementById('exercise-card').classList.remove('hidden');
+        document.getElementById('sprint-summary-card').classList.add('hidden');
+        document.getElementById('ex-prompt').innerHTML = '<p class="text-slate-400">Todavía no hay ejercicios cargados en esta materia. Usá <strong>+ Cargar JSON</strong> para importar desde tus repartidos.</p>';
+        return;
+      }
+
+      currentSprintExercises = [];
+      for (let i = 0; i < Math.min(3, pool.length); i++) {
+        currentSprintExercises.push(pool[(sprintCursor + i) % pool.length]);
+      }
+      sprintCursor = (sprintCursor + 3) % pool.length;
+      sprintStepIndex = 0;
+      sprintResults = [];
+      renderCurrentExercise();
+    }
+
+    function startFailedReviewSprint() {
+      const failedIds = courseState.failedIds || [];
+      const failedPool = (courseState.exercises || []).filter(e => failedIds.includes(e.id));
+      if (failedPool.length === 0) {
+        showToast('No tenés ejercicios fallados pendientes.');
+        return;
+      }
+      isReviewFailedMode = true;
+      document.getElementById('sprint-mode-pill').classList.remove('hidden');
+      currentSprintExercises = failedPool.slice(0, 3);
+      sprintStepIndex = 0;
+      sprintResults = [];
+      playSoundEffect('click');
+      renderCurrentExercise();
+    }
+
+    function renderCurrentExercise() {
+      document.getElementById('exercise-card').classList.remove('hidden');
+      document.getElementById('sprint-summary-card').classList.add('hidden');
+      document.getElementById('ex-hint-box').classList.add('hidden');
+      document.getElementById('ex-feedback').classList.add('hidden');
+      document.getElementById('btn-verify-answer').classList.remove('hidden');
+      document.getElementById('btn-next-exercise').classList.add('hidden');
+
+      const total = currentSprintExercises.length;
+      const ex = currentSprintExercises[sprintStepIndex];
+      document.getElementById('sprint-step-label').textContent = `Ejercicio ${sprintStepIndex + 1} de ${total}`;
+
+      // Puntos de progreso
+      const dotsEl = document.getElementById('sprint-dots');
+      dotsEl.innerHTML = '';
+      for (let i = 0; i < total; i++) {
+        let cls = 'w-3 h-3 rounded-full ';
+        if (sprintResults[i] === 'B') cls += 'bg-emerald-400';
+        else if (sprintResults[i] === 'M') cls += 'bg-rose-500';
+        else if (i === sprintStepIndex) cls += 'bg-amber-400';
+        else cls += 'bg-slate-700';
+        dotsEl.innerHTML += `<span class="${cls}"></span>`;
+      }
+
+      document.getElementById('ex-topic-badge').textContent = ex.topic || 'Práctica';
+      document.getElementById('ex-type-badge').textContent = ex.type === 'journal' ? 'Libro Diario' : 'Múltiple Opción';
+      document.getElementById('ex-hint-box').textContent = ex.hint || 'Revisá el criterio de devengamiento y las fechas clave.';
+      document.getElementById('ex-prompt').innerHTML = renderAcademicSyntax(ex.prompt);
+
+      const mcCont = document.getElementById('mc-options-container');
+      const jCont = document.getElementById('journal-container');
+      selectedMcIndex = null;
+
+      if (ex.type === 'mc') {
+        mcCont.classList.remove('hidden');
+        jCont.classList.add('hidden');
+        mcCont.innerHTML = '';
+        (ex.options || []).forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.onmouseenter = () => playSoundEffect('hover');
+          btn.onclick = () => selectMcOption(idx);
+          btn.className = 'mc-opt-btn w-full text-left p-3.5 rounded-xl bg-slate-950 hover:bg-slate-800/90 border border-slate-800 text-xs sm:text-sm text-slate-200 flex items-center gap-3 transition cursor-pointer';
+          btn.innerHTML = `<span class="w-6 h-6 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center font-mono text-xs font-bold text-amber-300">${String.fromCharCode(65 + idx)}</span><span>${escapeHtml(opt)}</span>`;
+          mcCont.appendChild(btn);
+        });
+      } else {
+        mcCont.classList.add('hidden');
+        jCont.classList.remove('hidden');
+        populateAccountsDatalist();
+        const tbody = document.getElementById('journal-rows-body');
+        tbody.innerHTML = '';
+        addJournalRow();
+        addJournalRow();
+        updateJournalTotals();
+      }
+    }
+
+    function toggleHint() {
+      playSoundEffect('click');
+      document.getElementById('ex-hint-box').classList.toggle('hidden');
+    }
+
+    function selectMcOption(idx) {
+      playSoundEffect('click');
+      selectedMcIndex = idx;
+      document.querySelectorAll('.mc-opt-btn').forEach((btn, i) => {
+        if (i === idx) {
+          btn.classList.add('border-amber-500', 'bg-amber-500/10');
+          btn.classList.remove('border-slate-800');
+        } else {
+          btn.classList.remove('border-amber-500', 'bg-amber-500/10');
+          btn.classList.add('border-slate-800');
+        }
+      });
+    }
+
+    function populateAccountsDatalist() {
+      const dl = document.getElementById('accounts-datalist');
+      if (!dl) return;
+      dl.innerHTML = (courseState.accounts || []).map(acc => `<option value="${escapeHtml(acc)}"></option>`).join('');
+    }
+
+    function addJournalRow() {
+      const tbody = document.getElementById('journal-rows-body');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="p-2"><input type="text" placeholder="31/12" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-slate-200" /></td>
+        <td class="p-2"><input type="text" list="accounts-datalist" placeholder="Nombre de cuenta..." class="j-acc w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white" /></td>
+        <td class="p-2"><input type="number" oninput="updateJournalTotals()" placeholder="0" class="j-debe w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-right text-emerald-300" /></td>
+        <td class="p-2"><input type="number" oninput="updateJournalTotals()" placeholder="0" class="j-haber w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-right text-amber-300" /></td>
+        <td class="p-2 text-center"><button type="button" onclick="this.closest('tr').remove(); updateJournalTotals();" class="text-slate-500 hover:text-rose-400 text-xs">✕</button></td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    function updateJournalTotals() {
+      let debe = 0, haber = 0;
+      document.querySelectorAll('.j-debe').forEach(inp => debe += Number(inp.value) || 0);
+      document.querySelectorAll('.j-haber').forEach(inp => haber += Number(inp.value) || 0);
+      document.getElementById('sum-debe').textContent = `$ ${debe.toLocaleString('es-UY')}`;
+      document.getElementById('sum-haber').textContent = `$ ${haber.toLocaleString('es-UY')}`;
+
+      const ind = document.getElementById('balance-indicator');
+      if (debe === 0 && haber === 0) {
+        ind.textContent = 'Sin movimientos';
+        ind.className = 'px-2 py-0.5 rounded bg-slate-800 text-slate-400';
+      } else if (Math.abs(debe - haber) < 0.01) {
+        ind.textContent = '✓ Balanceado';
+        ind.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold';
+      } else {
+        ind.textContent = '✗ Desbalanceado';
+        ind.className = 'px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold';
+      }
+    }
+
+    function verifyCurrentExercise() {
+      const ex = currentSprintExercises[sprintStepIndex];
+      let isCorrect = false;
+      let userSummary = '';
+
+      if (ex.type === 'mc') {
+        if (selectedMcIndex === null) {
+          showToast('Seleccioná una opción antes de verificar.');
+          return;
+        }
+        isCorrect = selectedMcIndex === ex.correctIndex;
+        userSummary = `Opción elegida: ${(ex.options || [])[selectedMcIndex] || ''}`;
+      } else {
+        const rows = [];
+        document.querySelectorAll('#journal-rows-body tr').forEach(tr => {
+          const acc = tr.querySelector('.j-acc').value.trim();
+          const d = Number(tr.querySelector('.j-debe').value) || 0;
+          const h = Number(tr.querySelector('.j-haber').value) || 0;
+          if (acc && (d > 0 || h > 0)) rows.push({ account: acc, debe: d, haber: h });
+        });
+        if (rows.length === 0) {
+          showToast('Completá al menos una línea del asiento.');
+          return;
+        }
+        userSummary = rows.map(r => `${r.account} (Debe: ${r.debe}, Haber: ${r.haber})`).join(' | ');
+        const expected = ex.expectedRows || [];
+        isCorrect = expected.length === rows.length && expected.every(exp =>
+          rows.some(r => r.account.toLowerCase().includes(exp.account.toLowerCase()) && Math.abs(r.debe - exp.debe) < 1 && Math.abs(r.haber - exp.haber) < 1)
+        );
+      }
+
+      sprintResults[sprintStepIndex] = isCorrect ? 'B' : 'M';
+      if (!courseState.failedIds) courseState.failedIds = [];
+
+      if (isCorrect) {
+        courseState.streak = (courseState.streak || 0) + 1;
+        courseState.failedIds = courseState.failedIds.filter(id => id !== ex.id);
+        playSoundEffect('success');
+      } else {
+        courseState.streak = 0;
+        if (!courseState.failedIds.includes(ex.id)) courseState.failedIds.push(ex.id);
+        playSoundEffect('error');
+      }
+
+      saveAllCourses();
+      updateStreakUI();
+
+      const fb = document.getElementById('ex-feedback');
+      fb.classList.remove('hidden');
+      fb.className = isCorrect
+        ? 'rounded-2xl p-4 sm:p-5 border border-emerald-500/40 bg-emerald-950/30 space-y-2'
+        : 'rounded-2xl p-4 sm:p-5 border border-rose-500/40 bg-rose-950/30 space-y-2';
+
+      let expectedHtml = '';
+      if (ex.type === 'journal' && ex.expectedRows) {
+        expectedHtml = '<div class="text-xs font-mono bg-slate-950/80 p-3 rounded-xl border border-slate-800 space-y-1">' +
+          ex.expectedRows.map(r => `<div>${escapeHtml(r.account)} — ${r.debe > 0 ? 'Debe: $' + r.debe : 'Haber: $' + r.haber}</div>`).join('') +
+          '</div>';
+      }
+
+      window._lastFailedContext = !isCorrect ? { prompt: ex.prompt, userSummary, explanation: ex.explanation || '' } : null;
+
+      fb.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-bold text-sm ${isCorrect ? 'text-emerald-300' : 'text-rose-300'}">
+            ${isCorrect ? '✓ ¡Correcto! (B)' : '✗ Revisar criterio (M · Guardado para repaso)'}
+          </span>
+          ${!isCorrect ? `<button type="button" onclick="explainSprintMistakeWithGemini()" class="px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-bold cursor-pointer">✨ Explicar mi error</button>` : ''}
+        </div>
+        ${expectedHtml}
+        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${escapeHtml(ex.explanation || '')}</p>
+        <div id="ai-mistake-explanation" class="hidden p-3 rounded-xl bg-slate-950/90 border border-amber-500/30 text-xs text-amber-100 leading-relaxed"></div>
+      `;
+
+      document.getElementById('btn-verify-answer').classList.add('hidden');
+      document.getElementById('btn-next-exercise').classList.remove('hidden');
+    }
+
+    function nextExercise() {
+      playSoundEffect('click');
+      if (sprintStepIndex + 1 < currentSprintExercises.length) {
+        sprintStepIndex++;
+        renderCurrentExercise();
+      } else {
+        showSprintSummary();
+      }
+    }
+
+    async function explainSprintMistakeWithGemini() {
+      const ctx = window._lastFailedContext;
+      const box = document.getElementById('ai-mistake-explanation');
+      if (!ctx || !box) return;
+      box.classList.remove('hidden');
+      box.textContent = '✨ Analizando exactamente dónde estuvo la diferencia...';
+      try {
+        const reply = await callGeminiAPI({
+          systemPrompt: `Sos tutor de ${courseState.name} (${activeCourse} - FCEA UdelaR). Explicá en máximo 3 líneas directas y claras por qué la respuesta del estudiante difiere de la pauta oficial, sin dar rodeos.`,
+          userPrompt: `Consigna:\n${ctx.prompt}\n\nRespuesta del estudiante:\n${ctx.userSummary}\n\nSolución oficial:\n${ctx.explanation}`
+        });
+        box.textContent = `✨ Diagnóstico: ${reply.trim()}`;
+        playSoundEffect('success');
+      } catch (e) {
+        if (e.message !== 'NO_API_KEY') box.textContent = `No se pudo conectar con Gemini: ${e.message}`;
+      }
+    }
+
+    function showSprintSummary() {
+      document.getElementById('exercise-card').classList.add('hidden');
+      const sumCard = document.getElementById('sprint-summary-card');
+      sumCard.classList.remove('hidden');
+
+      if (sprintResults.every(r => r === 'B')) playSoundEffect('fanfare');
+
+      document.getElementById('sprint-summary-badges').innerHTML = sprintResults.map((res, i) => `
+        <div class="px-4 py-2 rounded-xl font-mono font-bold text-sm border ${res === 'B' ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'bg-rose-500/20 border-rose-500/40 text-rose-300'}">
+          Ej.${i + 1}: ${res}
+        </div>
+      `).join('');
+
+      document.getElementById('sprint-summary-details').innerHTML = currentSprintExercises.map((ex, i) => `
+        <div class="flex items-center justify-between py-1 border-b border-slate-800/80 last:border-0">
+          <span>${i + 1}. ${escapeHtml(ex.topic)}</span>
+          <span class="font-mono font-bold ${sprintResults[i] === 'B' ? 'text-emerald-400' : 'text-rose-400'}">${sprintResults[i]}</span>
+        </div>
+      `).join('');
+    }
+
+    // -----------------------------------------------------------
+    // 8. TEÓRICO, ELI5, FÓRMULAS E IMPORTADOR DE PDFs
+    // -----------------------------------------------------------
+    async function extractCleanTextFromPDF(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = '';
+
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const content = await page.getTextContent();
+        let lastY = null;
+        let pageLines = [];
+        let currentLine = '';
+
+        content.items.forEach(item => {
+          const y = Math.round(item.transform[5]);
+          if (lastY !== null && Math.abs(y - lastY) > 6) {
+            if (currentLine.trim()) pageLines.push(currentLine.trim());
+            currentLine = item.str;
+          } else {
+            currentLine += (currentLine && !currentLine.endsWith(' ') && !item.str.startsWith(' ') ? ' ' : '') + item.str;
+          }
+          lastY = y;
+        });
+        if (currentLine.trim()) pageLines.push(currentLine.trim());
+        fullText += pageLines.join('\n') + '\n\n';
+      }
+
+      // Reparar espacios rotos en números y fechas del PDF
+      return fullText
+        .replace(/\$\s+(\d)/g, '$$$1')
+        .replace(/(\d)\.\s+(\d{3})/g, '$1.$2')
+        .replace(/(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{2,4})/g, '$1/$2/$3');
+    }
+
+    async function handleMaterialFiles(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      const status = document.getElementById('pdf-status-bar');
+      status.classList.remove('hidden');
+      status.textContent = `Procesando ${files.length} archivo(s)...`;
+
+      let combined = '';
+      for (const f of files) {
+        if (f.name.toLowerCase().endsWith('.pdf')) {
+          combined += `--- FUENTE: ${f.name} ---\n` + await extractCleanTextFromPDF(f) + '\n';
+        } else {
+          combined += `--- FUENTE: ${f.name} ---\n` + await f.text() + '\n';
+        }
+      }
+
+      status.textContent = `✓ ${files.length} archivo(s) leídos correctamente (${combined.length.toLocaleString()} caracteres).`;
+      document.getElementById('pdf-extracted-panel').classList.remove('hidden');
+      document.getElementById('pdf-extracted-text').value = combined.trim();
+    }
+
+    function copyToClipboardSafe(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function copyMasterPromptWithText() {
+      const text = document.getElementById('pdf-extracted-text').value.trim();
+      const prompt = `Actuá como docente de ${courseState.name} (${activeCourse} - FCEA UdelaR). Remitiéndote ÚNICAMENTE al texto adjunto sin divagar, devolveme un JSON válido con esta estructura exacta:\n{\n  "exercises": [{"id": "ex-1", "topic": "...", "type": "journal", "hint": "...", "prompt": "...", "expectedRows": [{"account": "...", "debe": 1000, "haber": 0}], "explanation": "..."}],\n  "theoryNotes": [{"id": "th-1", "title": "...", "formal": "...", "eli5": "..."}],\n  "formulas": [{"id": "fm-1", "title": "...", "equation": "...", "variables": ["..."]}]\n}\n\nTEXTO FUENTE:\n${text}`;
+      copyToClipboardSafe(prompt);
+      showToast('Prompt Maestro + texto copiados al portapapeles.');
+    }
+
+    function renderTheoryAndAccounts() {
+      if (!courseState) return;
+      const query = (document.getElementById('theory-search')?.value || '').toLowerCase().trim();
+      const grid = document.getElementById('theory-cards-grid');
+      if (grid) {
+        const notes = (courseState.theoryNotes || []).filter(n =>
+          !query ||
+          (n.title || '').toLowerCase().includes(query) ||
+          (n.formal || '').toLowerCase().includes(query) ||
+          (n.eli5 || '').toLowerCase().includes(query)
+        );
+        grid.innerHTML = notes.length === 0
+          ? '<p class="text-xs text-slate-500 col-span-full py-6 text-center">No se encontraron fichas teóricas.</p>'
+          : notes.map(n => `
+            <div class="bg-slate-900/95 border border-slate-800 hover:border-sky-500/40 card-glow rounded-2xl p-5 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-serif text-base font-bold text-white">${escapeHtml(n.title)}</h3>
+                ${n.eli5 ? `<button type="button" onclick="toggleEli5Card('${escapeHtml(n.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold shrink-0 cursor-pointer">💡 ELI5</button>` : ''}
+              </div>
+              <div class="space-y-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                ${renderAcademicSyntax(n.formal)}
+              </div>
+              ${n.eli5 ? `<div id="eli5-${escapeHtml(n.id)}" class="hidden p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
+                <strong class="block text-amber-300 mb-1">En criollo (ELI5):</strong>
+                ${escapeHtml(n.eli5)}
+              </div>` : ''}
+            </div>
+          `).join('');
+      }
+
+      const accSection = document.getElementById('accounts-plan-section');
+      const accList = document.getElementById('accounts-tags-list');
+      if (accSection && accList) {
+        accSection.classList.toggle('hidden', courseState.hasAccounting === false);
+        const accounts = (courseState.accounts || []).filter(a => !query || a.toLowerCase().includes(query));
+        accList.innerHTML = accounts.map(a => `
+          <span class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-slate-300">${escapeHtml(a)}</span>
+        `).join('');
+      }
+    }
+
+    async function generateMaterialWithGemini() {
+      const rawText = document.getElementById('pdf-extracted-text').value.trim();
+      if (!rawText) {
+        showToast('Primero subí un PDF o TXT del repartido.');
+        return;
+      }
+      const status = document.getElementById('pdf-status-bar');
+      status.classList.remove('hidden');
+      status.textContent = '✨ Gemini está analizando el repartido y creando Sprints, fichas ELI5 y fórmulas...';
+
+      const schema = {
+        type: 'OBJECT',
+        properties: {
+          exercises: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                topic: { type: 'STRING' },
+                type: { type: 'STRING' },
+                hint: { type: 'STRING' },
+                prompt: { type: 'STRING' },
+                options: { type: 'ARRAY', items: { type: 'STRING' } },
+                correctIndex: { type: 'INTEGER' },
+                expectedRows: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      account: { type: 'STRING' },
+                      debe: { type: 'NUMBER' },
+                      haber: { type: 'NUMBER' }
+                    }
+                  }
+                },
+                explanation: { type: 'STRING' }
+              }
+            }
+          },
+          theoryNotes: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                title: { type: 'STRING' },
+                formal: { type: 'STRING' },
+                eli5: { type: 'STRING' }
+              }
+            }
+          },
+          formulas: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                title: { type: 'STRING' },
+                equation: { type: 'STRING' },
+                variables: { type: 'ARRAY', items: { type: 'STRING' } }
+              }
+            }
+          }
+        }
+      };
+
+      try {
+        const data = await callGeminiAPI({
+          systemPrompt: `Sos docente de ${courseState.name} (${activeCourse} - FCEA UdelaR). Generá material de estudio estrictamente fiel al texto fuente. En "type" de exercises usá "mc" (con 4 options y correctIndex 0-3) o "journal" (con expectedRows).`,
+          userPrompt: `Extraé 3 ejercicios prácticos tipo parcial, 3 fichas teóricas (con definición formal + explicación simple ELI5) y las fórmulas clave de este material:\n\n${rawText.slice(0, 28000)}`,
+          jsonSchema: schema
+        });
+
+        let count = 0;
+        (data.exercises || []).forEach(ex => {
+          ex.id = 'ex-ai-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+          courseState.exercises.push(ex);
+          count++;
+        });
+        (data.theoryNotes || []).forEach(th => {
+          th.id = 'th-ai-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+          courseState.theoryNotes.unshift(th);
+          count++;
+        });
+        (data.formulas || []).forEach(fm => {
+          fm.id = 'fm-ai-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+          courseState.formulas.unshift(fm);
+          count++;
+        });
+
+        saveAllCourses();
+        renderSubjectHub();
+        renderTheoryAndAccounts();
+        renderFormulas();
+        playSoundEffect('fanfare');
+        status.textContent = `✓ ¡Listo! Gemini cargó ${count} elementos nuevos directamente en ${activeCourse}.`;
+        showToast(`✨ ${count} elementos generados y guardados.`);
+      } catch (e) {
+        if (e.message !== 'NO_API_KEY') {
+          status.textContent = `Error al generar con Gemini: ${e.message}`;
+        }
+      }
+    }
+
+    function toggleEli5Card(id) {
+      playSoundEffect('click');
+      const el = document.getElementById(`eli5-${id}`);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function toggleAddTheoryForm() {
+      document.getElementById('add-theory-form').classList.toggle('hidden');
+    }
+
+    function saveNewTheoryCard() {
+      const title = document.getElementById('new-theory-title').value.trim();
+      const formal = document.getElementById('new-theory-formal').value.trim();
+      const eli5 = document.getElementById('new-theory-eli5').value.trim();
+      if (!title || !formal) return;
+      courseState.theoryNotes.unshift({ id: 'th-' + Date.now(), title, formal, eli5 });
+      saveAllCourses();
+      toggleAddTheoryForm();
+      renderTheoryAndAccounts();
+      playSoundEffect('success');
+    }
+
+    function addNewAccount() {
+      const inp = document.getElementById('new-account-input');
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!courseState.accounts.includes(val)) {
+        courseState.accounts.push(val);
+        saveAllCourses();
+        renderTheoryAndAccounts();
+      }
+      inp.value = '';
+    }
+
+    function renderFormulas() {
+      if (!courseState) return;
+      const list = document.getElementById('formulas-list');
+      if (!list) return;
+      const formulas = courseState.formulas || [];
+      list.innerHTML = formulas.length === 0
+        ? '<p class="text-xs text-slate-500 col-span-full py-6 text-center">No hay fórmulas cargadas en esta materia todavía.</p>'
+        : formulas.map(f => `
+          <div class="bg-slate-900/95 border border-slate-800 hover:border-amber-500/40 card-glow rounded-2xl p-5 space-y-3">
+            <h3 class="font-serif text-base font-bold text-amber-300">${escapeHtml(f.title)}</h3>
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs sm:text-sm text-emerald-300 font-bold">
+              ${escapeHtml(f.equation)}
+            </div>
+            <ul class="space-y-1.5 text-xs text-slate-300">
+              ${(f.variables || []).map(v => `<li class="pl-3 border-l-2 border-amber-500/50">${escapeHtml(v)}</li>`).join('')}
+            </ul>
+          </div>
+        `).join('');
+    }
+
+    function toggleAddFormulaForm() {
+      document.getElementById('add-formula-form').classList.toggle('hidden');
+    }
+
+    function saveNewFormula() {
+      const title = document.getElementById('new-formula-title').value.trim();
+      const equation = document.getElementById('new-formula-eq').value.trim();
+      const variables = document.getElementById('new-formula-vars').value.split('\n').map(s => s.trim()).filter(Boolean);
+      if (!title || !equation) return;
+      courseState.formulas.unshift({ id: 'fm-' + Date.now(), title, equation, variables });
+      saveAllCourses();
+      toggleAddFormulaForm();
+      renderFormulas();
+      playSoundEffect('success');
+    }
+
+    // -----------------------------------------------------------
+    // 9. PARCIALES PASADOS (PARSEO 1-A-1 Y TEMPORIZADOR PROPIO)
+    // -----------------------------------------------------------
+    let selectedExamId = null;
+    let examSteps = [];
+    let examStepIdx = 0;
+    let examStepAnswers = {};
+    let examShowSolutionAlongside = false;
+    let examTimerSeconds = 45 * 60;
+    let examTimerInterval = null;
+    let examTimerRunning = false;
+
+    function formatClock(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderExamTimerUI() {
+      const disp = document.getElementById('exam-timer-display');
+      if (disp) {
+        disp.textContent = formatClock(examTimerSeconds);
+        disp.className = examTimerSeconds <= 120
+          ? 'font-mono text-base sm:text-lg font-bold text-amber-400 tabular-nums px-1 animate-pulse'
+          : 'font-mono text-base sm:text-lg font-bold text-white tabular-nums px-1';
+      }
+      const favCont = document.getElementById('exam-fav-timers');
+      if (favCont) {
+        favCont.innerHTML = (appSettings.examFavorites || [30, 60, 120]).map(mins => `
+          <button type="button" onclick="setExamTimerMinutes(${mins})"
+            class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-300 cursor-pointer">
+            ${mins}m
+          </button>
+        `).join('');
+      }
+    }
+
+    function setExamTimerMinutes(mins) {
+      playSoundEffect('click');
+      pauseExamTimer();
+      const clamped = Math.max(1, Math.min(180, Number(mins) || 45));
+      examTimerSeconds = clamped * 60;
+      renderExamTimerUI();
+    }
+
+    function toggleExamTimer() {
+      playSoundEffect('click');
+      if (examTimerRunning) {
+        pauseExamTimer();
+      } else {
+        examTimerRunning = true;
+        document.getElementById('exam-timer-toggle-btn').textContent = '⏸ Pausar';
+        examTimerInterval = setInterval(() => {
+          if (examTimerSeconds > 0) {
+            examTimerSeconds--;
+            renderExamTimerUI();
+          } else {
+            pauseExamTimer();
+            playSoundEffect('classroom_bell');
+            showToast('⏰ Tiempo de parcial finalizado.');
+          }
+        }, 1000);
+      }
+    }
+
+    function pauseExamTimer() {
+      examTimerRunning = false;
+      clearInterval(examTimerInterval);
+      const btn = document.getElementById('exam-timer-toggle-btn');
+      if (btn) btn.textContent = '▶ Iniciar';
+    }
+
+    function resetExamTimer() {
+      const defaultMins = (appSettings.examFavorites && appSettings.examFavorites[0]) || 45;
+      setExamTimerMinutes(defaultMins);
+    }
+
+    function parseExamQuestions(rawPrompt, rawSolution, structuredSteps = null) {
+      if (Array.isArray(structuredSteps) && structuredSteps.length > 0) {
+        return structuredSteps.map(s => ({
+          prompt: s.prompt || '',
+          solution: s.solution || 'Sin pauta.',
+          type: s.type || 'development',
+          options: Array.isArray(s.options) ? s.options : [],
+          correctIndex: typeof s.correctIndex === 'number' ? s.correctIndex : null
+        }));
+      }
+
+      const text = String(rawPrompt || '').trim();
+      const solText = String(rawSolution || '').trim();
+      if (!text) return [{ prompt: 'Sin consigna cargada.', solution: solText || 'Sin pauta.', type: 'development', options: [] }];
+
+      const startMatch = text.search(/(?:^|\n)\s*(Pregunta|Ejercicio|Punto)\s*1\b/i);
+      const body = startMatch >= 0 ? text.slice(startMatch).trim() : text;
+
+      const splitRegex = /(?=(?:^|\n)\s*(?:Pregunta|Ejercicio|Punto)\s*\d+\b)/i;
+      const chunks = body.split(splitRegex).map(c => c.trim()).filter(Boolean);
+
+      const solSplitRegex = /(?=(?:^|\n)\s*(?:Pregunta|Ejercicio|Punto)\s*\d+\b)/i;
+      const solChunks = solText.split(solSplitRegex).map(c => c.trim()).filter(Boolean);
+
+      return chunks.map((chunk, idx) => {
+        const lower = chunk.toLowerCase();
+        let type = 'development';
+        if (/(^|\n)\s*[a-d][\)\.]\s+/i.test(chunk)) type = 'mc';
+        else if (/(registre|asiento|libro diario|contabilice)/i.test(lower)) type = 'journal';
+        else if (/(determine el importe|calcule|importe de|monto)/i.test(lower)) type = 'numeric';
+
+        const matchedSol = solChunks[idx] || (solChunks.length === 1 ? solChunks[0] : 'Sin pauta específica para este punto.');
+        return { prompt: chunk, solution: matchedSol, type, options: [] };
+      });
+    }
+
+    function initExamsView() {
+      if (!courseState) return;
+      renderExamTimerUI();
+      const sel = document.getElementById('exam-selector');
+      const exams = courseState.exams || [];
+      if (!sel) return;
+
+      if (exams.length === 0) {
+        sel.innerHTML = '<option value="">Sin parciales cargados aún</option>';
+        document.getElementById('exam-step-prompt').innerHTML = '<p class="text-slate-400">Hacé clic en <strong>+ Agregar Parcial Pasado</strong> para subir el PDF de una revisión o examen.</p>';
+        document.getElementById('exam-step-solution-content').innerHTML = '';
+        return;
+      }
+
+      sel.innerHTML = exams.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.title)}</option>`).join('');
+      if (!selectedExamId || !exams.some(e => e.id === selectedExamId)) {
+        selectedExamId = exams[0].id;
+      }
+      sel.value = selectedExamId;
+      selectExam(selectedExamId);
+    }
+
+    function selectExam(id) {
+      selectedExamId = id;
+      const ex = (courseState.exams || []).find(e => e.id === id);
+      if (!ex) return;
+
+      examSteps = parseExamQuestions(ex.prompt, ex.solution, ex.structuredSteps || null);
+      examStepIdx = 0;
+      examStepAnswers = {};
+
+      document.getElementById('exam-full-prompt').innerHTML = renderAcademicSyntax(ex.prompt);
+      document.getElementById('exam-full-solution').innerHTML = renderAcademicSyntax(ex.solution);
+      document.getElementById('exam-user-attempt').value = ex.userAttempt || '';
+      document.getElementById('exam-trap-note').value = ex.trapNote || '';
+
+      setExamViewMode('interactive');
+      renderCurrentExamStep();
+    }
+
+    function syncExamStepSolutionLayout() {
+      const leftCol = document.getElementById('exam-step-left-col');
+      const solBox = document.getElementById('exam-step-solution-box');
+      if (!leftCol || !solBox) return;
+
+      if (examShowSolutionAlongside) {
+        leftCol.className = 'lg:col-span-7 space-y-4';
+        solBox.classList.remove('hidden');
+      } else {
+        leftCol.className = 'lg:col-span-12 space-y-4';
+        solBox.classList.add('hidden');
+      }
+    }
+
+    function setExamViewMode(mode) {
+      const intCont = document.getElementById('exam-interactive-container');
+      const sbsCont = document.getElementById('exam-sidebyside-container');
+      const btnInt = document.getElementById('btn-mode-interactive');
+      const btnSbs = document.getElementById('btn-mode-sidebyside');
+
+      if (mode === 'interactive') {
+        intCont.classList.remove('hidden');
+        sbsCont.classList.add('hidden');
+        btnInt.className = 'px-3 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-bold transition cursor-pointer';
+        btnSbs.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white text-xs font-semibold transition cursor-pointer';
+      } else {
+        intCont.classList.add('hidden');
+        sbsCont.classList.remove('hidden');
+        btnSbs.className = 'px-3 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-bold transition cursor-pointer';
+        btnInt.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white text-xs font-semibold transition cursor-pointer';
+      }
+    }
+
+    function renderCurrentExamStep() {
+      if (!examSteps.length) return;
+      const step = examSteps[examStepIdx];
+      document.getElementById('exam-step-counter').textContent = `Ejercicio ${examStepIdx + 1} de ${examSteps.length}`;
+      const typeLabels = { mc: 'Múltiple Opción', journal: 'Asientos / Ajustes', numeric: 'Cálculo Numérico', development: 'Desarrollo' };
+      document.getElementById('exam-step-type-badge').textContent = typeLabels[step.type] || 'Desarrollo';
+      document.getElementById('exam-step-score').textContent = `Respondidos: ${Object.keys(examStepAnswers).length}/${examSteps.length}`;
+
+      const pct = Math.round(((examStepIdx + 1) / examSteps.length) * 100);
+      document.getElementById('exam-step-progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('exam-step-prompt').innerHTML = renderAcademicSyntax(step.prompt);
+      document.getElementById('exam-step-solution-content').innerHTML = renderAcademicSyntax(step.solution);
+      syncExamStepSolutionLayout();
+
+      document.getElementById('exam-step-numeric').classList.toggle('hidden', step.type !== 'numeric');
+      document.getElementById('exam-step-journal').classList.toggle('hidden', step.type !== 'journal');
+
+      const mcWrap = document.getElementById('exam-step-mc');
+      if (step.type === 'mc' && Array.isArray(step.options) && step.options.length > 0) {
+        mcWrap.classList.remove('hidden');
+        mcWrap.innerHTML = step.options.map((opt, idx) => `
+          <button type="button" onclick="selectExamStepMcOption(${idx})"
+            class="exam-mc-btn w-full text-left p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs sm:text-sm text-slate-200 flex items-center gap-3 cursor-pointer">
+            <span class="w-6 h-6 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center font-mono text-xs font-bold text-purple-300">${String.fromCharCode(65 + idx)}</span>
+            <span>${escapeHtml(opt)}</span>
+          </button>
+        `).join('');
+      } else {
+        mcWrap.classList.add('hidden');
+      }
+
+      if (step.type === 'journal') {
+        const tbody = document.getElementById('exam-journal-body');
+        if (tbody && tbody.children.length === 0) {
+          addExamJournalRow();
+          addExamJournalRow();
+        }
+      }
+
+      document.getElementById('exam-step-notes').value = examStepAnswers[examStepIdx] || '';
+      document.getElementById('btn-exam-prev').disabled = examStepIdx === 0;
+      document.getElementById('btn-exam-next').textContent = examStepIdx + 1 < examSteps.length ? 'Siguiente →' : 'Finalizar Revisión ✓';
+    }
+
+    function addExamJournalRow() {
+      const tbody = document.getElementById('exam-journal-body');
+      if (!tbody) return;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="p-2"><input type="text" placeholder="30/11" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-slate-200" /></td>
+        <td class="p-2"><input type="text" list="accounts-datalist" placeholder="Cuenta..." class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-white" /></td>
+        <td class="p-2"><input type="number" placeholder="0" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-right text-emerald-300" /></td>
+        <td class="p-2"><input type="number" placeholder="0" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-right text-amber-300" /></td>
+        <td class="p-2 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-slate-500 hover:text-rose-400 text-xs">✕</button></td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    function saveCurrentExamStepAnswer() {
+      examStepAnswers[examStepIdx] = document.getElementById('exam-step-notes').value;
+    }
+
+    function toggleExamStepSolution() {
+      playSoundEffect('click');
+      examShowSolutionAlongside = !examShowSolutionAlongside;
+      syncExamStepSolutionLayout();
+    }
+
+    function selectExamStepMcOption(idx) {
+      playSoundEffect('click');
+      document.querySelectorAll('.exam-mc-btn').forEach((btn, i) => {
+        btn.classList.toggle('border-purple-500', i === idx);
+        btn.classList.toggle('bg-purple-500/15', i === idx);
+        btn.classList.toggle('border-slate-800', i !== idx);
+      });
+      const step = examSteps[examStepIdx];
+      if (typeof step.correctIndex === 'number') {
+        if (idx === step.correctIndex) {
+          playSoundEffect('success');
+          showToast('✓ ¡Opción correcta según pauta oficial!');
+        } else {
+          playSoundEffect('error');
+          showToast('✗ Opción incorrecta. Abrí la pauta oficial para ver el cálculo.');
+        }
+      }
+    }
+
+    function editCurrentExamStepSolution() {
+      const ex = (courseState.exams || []).find(e => e.id === selectedExamId);
+      const step = examSteps[examStepIdx];
+      if (!ex || !step) return;
+      const box = document.getElementById('exam-step-solution-content');
+      box.innerHTML = `
+        <textarea id="edit-step-sol-ta" rows="6" class="w-full bg-slate-950 border border-emerald-500/40 rounded-xl p-2.5 text-xs text-white">${escapeHtml(step.solution)}</textarea>
+        <button type="button" onclick="saveEditedExamStepSolution()" class="mt-2 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold cursor-pointer">Guardar corrección</button>
+      `;
+    }
+
+    function saveEditedExamStepSolution() {
+      const ex = (courseState.exams || []).find(e => e.id === selectedExamId);
+      const step = examSteps[examStepIdx];
+      const ta = document.getElementById('edit-step-sol-ta');
+      if (!ex || !step || !ta) return;
+      step.solution = ta.value.trim();
+      if (Array.isArray(ex.structuredSteps) && ex.structuredSteps[examStepIdx]) {
+        ex.structuredSteps[examStepIdx].solution = step.solution;
+      }
+      saveAllCourses();
+      document.getElementById('exam-step-solution-content').innerHTML = renderAcademicSyntax(step.solution);
+      playSoundEffect('success');
+      showToast('Pauta de esta pregunta actualizada.');
+    }
+
+    async function parseAndSaveExamWithGemini() {
+      const title = document.getElementById('new-exam-title').value.trim() || `Parcial ${new Date().toLocaleDateString('es-UY')}`;
+      const pattern = document.getElementById('new-exam-pattern').value.trim();
+      const rawPrompt = document.getElementById('new-exam-prompt').value.trim();
+      const rawSolution = document.getElementById('new-exam-solution').value.trim();
+
+      if (!rawPrompt) {
+        showToast('Subí o pegá primero la letra del parcial.');
+        return;
+      }
+
+      const st = document.getElementById('exam-upload-status');
+      st.classList.remove('hidden');
+      st.textContent = '✨ Gemini está separando cada pregunta, reconstruyendo el texto y emparejando la resolución oficial...';
+
+      const schema = {
+        type: 'OBJECT',
+        properties: {
+          steps: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                prompt: { type: 'STRING' },
+                type: { type: 'STRING' },
+                options: { type: 'ARRAY', items: { type: 'STRING' } },
+                correctIndex: { type: 'INTEGER' },
+                solution: { type: 'STRING' }
+              }
+            }
+          }
+        }
+      };
+
+      try {
+        const result = await callGeminiAPI({
+          systemPrompt: `Sos docente de ${courseState.name} (${activeCourse} - FCEA UdelaR). Procesá el texto extraído de un parcial y su solución. Ignorá carátulas institucionales. Separá estrictamente Pregunta 1, Pregunta 2, etc. Reconstruí saltos de línea cortados del PDF para que cada enunciado se lea fluido y claro. En "type" usá "mc" (si tiene opciones a, b, c, d), "journal" (si pide asientos/registraciones), "numeric" (si pide calcular un importe) o "development". Emparejá cada pregunta con su resolución completa paso a paso (si no se adjuntó solución, resolvela con rigor académico FCEA).`,
+          userPrompt: `LETRA DEL PARCIAL:\n${rawPrompt.slice(0, 22000)}\n\nSOLUCIÓN OFICIAL ADJUNTA:\n${(rawSolution || 'No se adjuntó solución; resolvé cada pregunta paso a paso.').slice(0, 22000)}`,
+          jsonSchema: schema
+        });
+
+        const steps = result.steps || [];
+        if (!steps.length) throw new Error('No se pudieron extraer preguntas.');
+
+        const fullFormattedSolution = steps.map(s => s.solution).join('\n\n');
+        const newObj = {
+          id: 'exam-' + Date.now(),
+          title,
+          pattern,
+          prompt: rawPrompt,
+          solution: fullFormattedSolution,
+          structuredSteps: steps,
+          userAttempt: '',
+          trapNote: ''
+        };
+
+        courseState.exams.unshift(newObj);
+        saveAllCourses();
+        st.classList.add('hidden');
+        toggleAddExamForm();
+        selectedExamId = newObj.id;
+        initExamsView();
+        examShowSolutionAlongside = true;
+        syncExamStepSolutionLayout();
+        playSoundEffect('fanfare');
+        showToast(`✨ ¡Parcial procesado con ${steps.length} pregunta(s) y pauta emparejada!`);
+      } catch (e) {
+        if (e.message !== 'NO_API_KEY') {
+          st.textContent = `Error al procesar con Gemini: ${e.message}`;
+        }
+      }
+    }
+
+    function nextExamStep() {
+      playSoundEffect('click');
+      if (examStepIdx + 1 < examSteps.length) {
+        examStepIdx++;
+        renderCurrentExamStep();
+      } else {
+        showToast('✓ Recorriste todas las preguntas del parcial.');
+      }
+    }
+
+    function prevExamStep() {
+      playSoundEffect('click');
+      if (examStepIdx > 0) {
+        examStepIdx--;
+        renderCurrentExamStep();
+      }
+    }
+
+    function toggleAddExamForm() {
+      playSoundEffect('click');
+      document.getElementById('add-exam-form').classList.toggle('hidden');
+    }
+
+    async function handleExamFileUpload(event, target) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const st = document.getElementById('exam-upload-status');
+      st.classList.remove('hidden');
+      st.textContent = `Extrayendo texto de ${file.name}...`;
+
+      const text = file.name.toLowerCase().endsWith('.pdf')
+        ? await extractCleanTextFromPDF(file)
+        : await file.text();
+
+      if (target === 'prompt') {
+        document.getElementById('new-exam-prompt').value = text;
+        if (!document.getElementById('new-exam-title').value) {
+          document.getElementById('new-exam-title').value = file.name.replace(/\.[^.]+$/, '');
+        }
+      } else {
+        document.getElementById('new-exam-solution').value = text;
+      }
+      st.textContent = `✓ ${file.name} cargado correctamente.`;
+    }
+
+    function copyExamPromptForAI() {
+      const promptText = document.getElementById('new-exam-prompt').value.trim();
+      if (!promptText) {
+        showToast('Primero pegá o subí la letra del parcial.');
+        return;
+      }
+      const msg = `Resolvé este parcial de ${courseState.name} (${activeCourse} - FCEA UdelaR) ejercicio por ejercicio aplicando estrictamente los criterios y el plan de cuentas de la cátedra. Indicá cálculos auxiliares y asientos completos:\n\n${promptText}`;
+      copyToClipboardSafe(msg);
+      showToast('Letra + Prompt copiados para Gemini o NotebookLM.');
+    }
+
+    function saveNewExam() {
+      const title = document.getElementById('new-exam-title').value.trim() || `Parcial ${new Date().toLocaleDateString('es-UY')}`;
+      const pattern = document.getElementById('new-exam-pattern').value.trim();
+      const prompt = document.getElementById('new-exam-prompt').value.trim();
+      const solution = document.getElementById('new-exam-solution').value.trim() || 'Pendiente de pauta oficial.';
+
+      if (!prompt) {
+        showToast('Ingresá o subí la letra del parcial.');
+        return;
+      }
+      const newObj = {
+        id: 'exam-' + Date.now(),
+        title,
+        pattern,
+        prompt,
+        solution,
+        userAttempt: '',
+        trapNote: ''
+      };
+      courseState.exams.unshift(newObj);
+      saveAllCourses();
+      toggleAddExamForm();
+      selectedExamId = newObj.id;
+      initExamsView();
+      playSoundEffect('success');
+      showToast('Parcial guardado y listo en modo 1 ejercicio por vez.');
+    }
+
+    function toggleFullOfficialSolution() {
+      playSoundEffect('click');
+      document.getElementById('exam-full-solution').classList.toggle('hidden');
+    }
+
+    function saveExamUserAttempt() {
+      const ex = (courseState.exams || []).find(e => e.id === selectedExamId);
+      if (ex) {
+        ex.userAttempt = document.getElementById('exam-user-attempt').value;
+        saveAllCourses();
+      }
+    }
+
+    function saveExamTrapNote() {
+      const ex = (courseState.exams || []).find(e => e.id === selectedExamId);
+      if (ex) {
+        ex.trapNote = document.getElementById('exam-trap-note').value;
+        saveAllCourses();
+      }
+    }
+
+    // -----------------------------------------------------------
+    // 10. POMODORO EN SEGUNDO PLANO + CAMPANA + BITÁCORA
+    // -----------------------------------------------------------
+    let pomoDurationMins = (appSettings.pomoFavorites && appSettings.pomoFavorites[0]) || 25;
+    let pomoSecondsLeft = pomoDurationMins * 60;
+    let pomoRunning = false;
+    let pomoInterval = null;
+    let pomoIsBreak = false;
+    let pomoCycleCount = Number(localStorage.getItem('fcea_pomo_cycles') || 0);
+    let pomoLogs = JSON.parse(localStorage.getItem('fcea_pomo_logs') || '[]');
+
+    function getRecommendedBreakMins(studyMins, cycleAfterComplete) {
+      const isLong = cycleAfterComplete > 0 && cycleAfterComplete % 4 === 0;
+      if (studyMins <= 30) {
+        return isLong ? (appSettings.breakLe30Long || 15) : (appSettings.breakLe30Short || 5);
+      }
+      return isLong ? (appSettings.breakGt30Long || 30) : (appSettings.breakGt30Short || 10);
+    }
+
+    function renderPomodoroUI() {
+      const formatted = formatClock(pomoSecondsLeft);
+      const pillTime = document.getElementById('pomo-pill-time');
+      const popDisp = document.getElementById('pomo-popover-display');
+      const cycBadge = document.getElementById('pomo-cycle-badge');
+      const popCyc = document.getElementById('pomo-popover-cycles');
+      const modeLbl = document.getElementById('pomo-mode-label');
+      const hintLbl = document.getElementById('pomo-break-hint');
+
+      if (pillTime) pillTime.textContent = formatted;
+      if (popDisp) popDisp.textContent = formatted;
+      if (cycBadge) cycBadge.textContent = `${pomoCycleCount % 4}/4`;
+      if (popCyc) popCyc.textContent = `${pomoCycleCount % 4} de 4`;
+      if (modeLbl) modeLbl.textContent = pomoIsBreak ? '☕ Tiempo de Descanso' : '🍅 Bloque de Estudio';
+
+      const sB = pomoDurationMins <= 30 ? appSettings.breakLe30Short : appSettings.breakGt30Short;
+      const lB = pomoDurationMins <= 30 ? appSettings.breakLe30Long : appSettings.breakGt30Long;
+      if (hintLbl) hintLbl.textContent = `Descanso: ${sB}m corto / ${lB}m largo (4.º ciclo)`;
+
+      const favCont = document.getElementById('pomo-fav-buttons');
+      if (favCont) {
+        favCont.innerHTML = (appSettings.pomoFavorites || [25, 45, 60]).map(m => `
+          <button type="button" onclick="selectPomodoroDuration(${m})"
+            class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono font-bold text-rose-200 cursor-pointer">
+            ${m}m
+          </button>
+        `).join('');
+      }
+    }
+
+    function togglePomodoroPopover(e) {
+      if (e) e.stopPropagation();
+      playSoundEffect('click');
+      const dd = document.getElementById('academic-dropdown');
+      if (dd) dd.classList.add('hidden');
+      const pop = document.getElementById('pomodoro-popover');
+      if (pop) pop.classList.toggle('hidden');
+      renderPomodoroUI();
+    }
+
+    function selectPomodoroDuration(mins) {
+      playSoundEffect('click');
+      clearInterval(pomoInterval);
+      pomoRunning = false;
+      pomoIsBreak = false;
+      pomoDurationMins = mins;
+      pomoSecondsLeft = mins * 60;
+      const startBtn = document.getElementById('pomo-start-btn');
+      if (startBtn) startBtn.textContent = '▶ Iniciar';
+      renderPomodoroUI();
+    }
+
+    function togglePomodoroTimer() {
+      playSoundEffect('click');
+      const startBtn = document.getElementById('pomo-start-btn');
+      if (pomoRunning) {
+        pomoRunning = false;
+        clearInterval(pomoInterval);
+        if (startBtn) startBtn.textContent = '▶ Reanudar';
+      } else {
+        pomoRunning = true;
+        if (startBtn) startBtn.textContent = '⏸ Pausar';
+        pomoInterval = setInterval(() => {
+          if (pomoSecondsLeft > 0) {
+            pomoSecondsLeft--;
+            renderPomodoroUI();
+          } else {
+            clearInterval(pomoInterval);
+            pomoRunning = false;
+            if (startBtn) startBtn.textContent = '▶ Iniciar';
+            onPomodoroComplete();
+          }
+        }, 1000);
+      }
+    }
+
+    function resetPomodoroTimer() {
+      selectPomodoroDuration(pomoDurationMins);
+    }
+
+    function onPomodoroComplete() {
+      if (pomoIsBreak) {
+        playSoundEffect('classroom_bell');
+        pomoIsBreak = false;
+        pomoSecondsLeft = pomoDurationMins * 60;
+        renderPomodoroUI();
+        showToast('🔔 Fin del descanso. ¡Listo para el siguiente bloque!');
+        return;
+      }
+
+      pomoCycleCount++;
+      localStorage.setItem('fcea_pomo_cycles', pomoCycleCount);
+      const isFourth = pomoCycleCount % 4 === 0;
+      playSoundEffect(isFourth ? 'celebration_4' : 'classroom_bell');
+
+      const nextBreak = getRecommendedBreakMins(pomoDurationMins, pomoCycleCount);
+      document.getElementById('pomo-next-break-mins').textContent = nextBreak;
+      document.getElementById('pomo-modal-badge').textContent = isFourth
+        ? '🎉 ¡4.º Pomodoro Completado! (Descanso Largo)'
+        : `Bloque #${pomoCycleCount} Completado`;
+      document.getElementById('pomo-reflection-input').value = '';
+      document.getElementById('pomo-reflection-modal').classList.remove('hidden');
+      renderPomodoroUI();
+    }
+
+    function submitPomodoroReflection() {
+      const note = document.getElementById('pomo-reflection-input').value.trim();
+      if (!note) {
+        showToast('Escribí al menos 1 línea sobre lo que estudiaste antes de descansar.');
+        return;
+      }
+      pomoLogs.unshift({
+        date: new Date().toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit' }),
+        course: activeCourse,
+        mins: pomoDurationMins,
+        note
+      });
+      localStorage.setItem('fcea_pomo_logs', JSON.stringify(pomoLogs.slice(0, 40)));
+      document.getElementById('pomo-reflection-modal').classList.add('hidden');
+      renderPomodoroLogs();
+
+      const nextBreak = getRecommendedBreakMins(pomoDurationMins, pomoCycleCount);
+      pomoIsBreak = true;
+      pomoSecondsLeft = nextBreak * 60;
+      renderPomodoroUI();
+      togglePomodoroTimer();
+    }
+
+    function renderPomodoroLogs() {
+      const list = document.getElementById('pomo-logs-list');
+      const countEl = document.getElementById('pomo-total-logs');
+      if (countEl) countEl.textContent = `${pomoLogs.length} bloque(s)`;
+      if (!list) return;
+
+      list.innerHTML = pomoLogs.length === 0
+        ? '<p class="text-xs text-slate-500">Todavía no registraste sesiones Pomodoro hoy.</p>'
+        : pomoLogs.map(l => `
+          <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 text-xs flex items-start justify-between gap-3">
+            <div class="space-y-0.5">
+              <span class="font-mono text-[11px] text-rose-300 font-bold">[${escapeHtml(l.course)} · ${l.mins}m · ${escapeHtml(l.date)}]</span>
+              <p class="text-slate-200">${escapeHtml(l.note)}</p>
+            </div>
+          </div>
+        `).join('');
+    }
+
+    // -----------------------------------------------------------
+    // 11. CALCULADORA FLOTANTE CONTABLE
+    // -----------------------------------------------------------
+    function toggleCalculator() {
+      playSoundEffect('click');
+      document.getElementById('floating-calc').classList.toggle('hidden');
+    }
+
+    function appendCalc(val) {
+      playSoundEffect('click');
+      const disp = document.getElementById('calc-display');
+      disp.value += val;
+    }
+
+    function clearCalc() {
+      playSoundEffect('click');
+      document.getElementById('calc-display').value = '';
+    }
+
+    function evaluateCalc() {
+      const disp = document.getElementById('calc-display');
+      const expr = disp.value.trim();
+      if (!expr) return;
+      try {
+        const sanitized = expr.replace(/[^0-9+\-*/().]/g, '');
+        const res = Function('"use strict";return (' + sanitized + ')')();
+        if (typeof res === 'number' && isFinite(res)) {
+          const rounded = Math.round(res * 100) / 100;
+          const tape = document.getElementById('calc-tape');
+          tape.innerHTML += `<div>${escapeHtml(expr)} = <strong class="text-emerald-300">${rounded}</strong></div>`;
+          tape.scrollTop = tape.scrollHeight;
+          disp.value = rounded;
+          playSoundEffect('success');
+        }
+      } catch (e) {
+        showToast('Expresión inválida en calculadora.');
+      }
+    }
+
+    // -----------------------------------------------------------
+    // 12. OPCIONES GLOBALES, IMPORTACIÓN JSON Y RESPALDO
+    // -----------------------------------------------------------
+    function openOptionsModal() {
+      playSoundEffect('click');
+      document.getElementById('opt-exam-fav-1').value = appSettings.examFavorites[0] || 30;
+      document.getElementById('opt-exam-fav-2').value = appSettings.examFavorites[1] || 60;
+      document.getElementById('opt-exam-fav-3').value = appSettings.examFavorites[2] || 120;
+
+      document.getElementById('opt-pomo-fav-1').value = appSettings.pomoFavorites[0] || 25;
+      document.getElementById('opt-pomo-fav-2').value = appSettings.pomoFavorites[1] || 45;
+      document.getElementById('opt-pomo-fav-3').value = appSettings.pomoFavorites[2] || 60;
+
+      document.getElementById('opt-break-le30-short').value = appSettings.breakLe30Short || 5;
+      document.getElementById('opt-break-le30-long').value = appSettings.breakLe30Long || 15;
+      document.getElementById('opt-break-gt30-short').value = appSettings.breakGt30Short || 10;
+      document.getElementById('opt-break-gt30-long').value = appSettings.breakGt30Long || 30;
+
+      const keyInput = document.getElementById('opt-gemini-api-key');
+      const keyStatus = document.getElementById('gemini-key-status');
+      const currentKey = getGeminiApiKey();
+      if (keyInput) keyInput.value = currentKey;
+      if (keyStatus) {
+        keyStatus.textContent = currentKey ? '✓ Conectada en este dispositivo' : 'No configurada (modo offline)';
+        keyStatus.className = currentKey ? 'text-[10px] font-mono text-emerald-400 font-bold' : 'text-[10px] font-mono text-slate-400';
+      }
+
+      updateSoundUI();
+      document.getElementById('options-modal').classList.remove('hidden');
+    }
+
+    function closeOptionsModal() {
+      document.getElementById('options-modal').classList.add('hidden');
+    }
+
+    function applyCustomExamMinutes() {
+      const val = Number(document.getElementById('opt-exam-custom-now').value);
+      if (!val || val < 1 || val > 180) {
+        showToast('Ingresá un valor entre 1 y 180 minutos.');
+        return;
+      }
+      setExamTimerMinutes(val);
+      showToast(`Temporizador de parcial fijado en ${val} min.`);
+    }
+
+    function saveOptionsSettings() {
+      const clamp180 = v => Math.max(1, Math.min(180, Number(v) || 30));
+      appSettings.examFavorites = [
+        clamp180(document.getElementById('opt-exam-fav-1').value),
+        clamp180(document.getElementById('opt-exam-fav-2').value),
+        clamp180(document.getElementById('opt-exam-fav-3').value)
+      ];
+      appSettings.pomoFavorites = [
+        Math.max(1, Number(document.getElementById('opt-pomo-fav-1').value) || 25),
+        Math.max(1, Number(document.getElementById('opt-pomo-fav-2').value) || 45),
+        Math.max(1, Number(document.getElementById('opt-pomo-fav-3').value) || 60)
+      ];
+      appSettings.breakLe30Short = Math.max(1, Number(document.getElementById('opt-break-le30-short').value) || 5);
+      appSettings.breakLe30Long = Math.max(1, Number(document.getElementById('opt-break-le30-long').value) || 15);
+      appSettings.breakGt30Short = Math.max(1, Number(document.getElementById('opt-break-gt30-short').value) || 10);
+      appSettings.breakGt30Long = Math.max(1, Number(document.getElementById('opt-break-gt30-long').value) || 30);
+
+      const newKey = (document.getElementById('opt-gemini-api-key')?.value || '').trim();
+      appSettings.geminiApiKey = newKey;
+      localStorage.setItem('fcea_gemini_key', newKey);
+
+      localStorage.setItem('fcea_app_settings', JSON.stringify(appSettings));
+      renderExamTimerUI();
+      renderPomodoroUI();
+      closeOptionsModal();
+      playSoundEffect('success');
+      showToast(newKey ? 'Configuración y Gemini API Key guardadas.' : 'Configuración guardada.');
+    }
+
+    function openImportModal() {
+      playSoundEffect('click');
+      document.getElementById('import-modal').classList.remove('hidden');
+    }
+
+    function closeImportModal() {
+      document.getElementById('import-modal').classList.add('hidden');
+    }
+
+    function processMasterJsonImport() {
+      const raw = document.getElementById('import-json-textarea').value.trim();
+      if (!raw) return;
+      try {
+        const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/, '');
+        const data = JSON.parse(cleaned);
+        let added = 0;
+
+        if (Array.isArray(data.exercises)) {
+          data.exercises.forEach(ex => {
+            ex.id = ex.id || ('ex-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+            courseState.exercises.push(ex);
+            added++;
+          });
+        }
+        if (Array.isArray(data.theoryNotes)) {
+          data.theoryNotes.forEach(th => {
+            th.id = th.id || ('th-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+            courseState.theoryNotes.unshift(th);
+            added++;
+          });
+        }
+        if (Array.isArray(data.formulas)) {
+          data.formulas.forEach(fm => {
+            fm.id = fm.id || ('fm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+            courseState.formulas.unshift(fm);
+            added++;
+          });
+        }
+        if (Array.isArray(data.exams)) {
+          data.exams.forEach(xm => {
+            xm.id = xm.id || ('xm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+            courseState.exams.unshift(xm);
+            added++;
+          });
+        }
+
+        saveAllCourses();
+        closeImportModal();
+        document.getElementById('import-json-textarea').value = '';
+        renderSubjectHub();
+        renderTheoryAndAccounts();
+        renderFormulas();
+        initExamsView();
+        playSoundEffect('fanfare');
+        showToast(`✓ ${added} elemento(s) importados a ${activeCourse}.`);
+      } catch (e) {
+        showToast('Error al leer el JSON. Verificá que esté completo.');
+      }
+    }
+
+    function exportAllData() {
+      const payload = JSON.stringify({ courses: allCourses, settings: appSettings, pomoLogs }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `TCAcademic_Respaldo_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importAllData(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed.courses) {
+            allCourses = parsed.courses;
+            saveAllCourses();
+            loadCourseData(activeCourse);
+            renderHomeSubjects();
+            showToast('✓ Respaldo restaurado correctamente.');
+          }
+        } catch (e) {
+          showToast('Archivo de respaldo inválido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // -----------------------------------------------------------
+    // 13. SCANNER DE CUADERNOLA (OCR + DICTADO POR VOZ)
+    // -----------------------------------------------------------
+    let speechRecognition = null;
+    let isDictating = false;
+
+    function openScannerModal() {
+      playSoundEffect('click');
+      document.getElementById('scanner-modal').classList.remove('hidden');
+    }
+
+    function closeScannerModal() {
+      if (isDictating && speechRecognition) {
+        try { speechRecognition.stop(); } catch (e) {}
+        isDictating = false;
+      }
+      document.getElementById('scanner-modal').classList.add('hidden');
+    }
+
+    async function handleNotebookOCR(event) {
+      const file = event.target.files?.[0];
+      if (!file || !window.Tesseract) return;
+      const st = document.getElementById('scanner-status');
+      st.classList.remove('hidden');
+      st.textContent = 'Analizando imagen de cuadernola con OCR local...';
+      try {
+        const result = await Tesseract.recognize(file, 'spa');
+        document.getElementById('scanner-output-text').value = result.data.text.trim();
+        st.textContent = '✓ Transcripción lista. Revisá y editá antes de guardar.';
+        playSoundEffect('success');
+      } catch (e) {
+        st.textContent = 'No se pudo procesar la imagen. Probá con mejor luz o dictado por voz.';
+      }
+    }
+
+    async function handleNotebookGeminiVision(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const st = document.getElementById('scanner-status');
+      st.classList.remove('hidden');
+      st.textContent = '✨ Leyendo apunte manuscrito y asientos con Gemini Vision...';
+
+      try {
+        const base64Data = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result).split(',')[1]);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+
+        const text = await callGeminiAPI({
+          systemPrompt: `Transcribí con precisión académica los apuntes manuscritos, esquemas, mayores en T o asientos contables de esta imagen de cuadernola de ${courseState.name} (${activeCourse}). Ordenalo limpio con títulos y viñetas.`,
+          userPrompt: 'Transcribí todo el contenido legible de esta hoja de cuadernola.',
+          inlineImage: { mimeType: file.type || 'image/jpeg', data: base64Data }
+        });
+
+        document.getElementById('scanner-output-text').value = text.trim();
+        st.textContent = '✓ Transcripción inteligente lista. Editá si hace falta y guardala.';
+        playSoundEffect('success');
+      } catch (e) {
+        if (e.message !== 'NO_API_KEY') {
+          st.textContent = `Error al leer imagen con Gemini: ${e.message}`;
+        }
+      }
+    }
+
+    function toggleVoiceDictation() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('Tu navegador no soporta dictado por voz nativo.');
+        return;
+      }
+      const btn = document.getElementById('voice-dictation-btn');
+      const st = document.getElementById('scanner-status');
+
+      if (isDictating) {
+        isDictating = false;
+        try { speechRecognition.stop(); } catch (e) {}
+        btn.textContent = '🎙️ Dictar por Voz';
+        return;
+      }
+
+      speechRecognition = new SpeechRec();
+      speechRecognition.lang = 'es-UY';
+      speechRecognition.continuous = true;
+      speechRecognition.interimResults = false;
+
+      speechRecognition.onresult = e => {
+        const out = document.getElementById('scanner-output-text');
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) {
+            out.value += (out.value ? ' ' : '') + e.results[i][0].transcript.trim();
+          }
+        }
+      };
+      speechRecognition.onend = () => {
+        isDictating = false;
+        btn.textContent = '🎙️ Dictar por Voz';
+      };
+
+      isDictating = true;
+      speechRecognition.start();
+      btn.textContent = '⏹ Detener Dictado';
+      st.classList.remove('hidden');
+      st.textContent = '🎙️ Escuchando... leé tus apuntes en voz alta.';
+    }
+
+    function saveScannerToTheory() {
+      const text = document.getElementById('scanner-output-text').value.trim();
+      if (!text) return;
+      courseState.theoryNotes.unshift({
+        id: 'th-scan-' + Date.now(),
+        title: `Apunte Cuadernola (${new Date().toLocaleDateString('es-UY')})`,
+        formal: text,
+        eli5: ''
+      });
+      saveAllCourses();
+      closeScannerModal();
+      renderTheoryAndAccounts();
+      playSoundEffect('success');
+      showToast('Apunte guardado en Teórico & ELI5.');
+    }
+
+    // -----------------------------------------------------------
+    // 14. INICIALIZACIÓN AL CARGAR LA PÁGINA
+    // -----------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      initStorage();
+      updateSoundUI();
+      renderHomeSubjects();
+      renderPomodoroUI();
+      renderExamTimerUI();
+
+      // Precarga silenciosa opcional desde GitHub Pages (data_c10.json / data_c20.json)
+      ['C10', 'C20'].forEach(code => {
+        fetch(`./data_${code.toLowerCase()}.json`)
+          .then(res => res.ok ? res.json() : null)
+          .then(data => {
+            if (data && allCourses[code] && (!allCourses[code]._repoLoaded)) {
+              if (Array.isArray(data.exercises)) allCourses[code].exercises = data.exercises;
+              if (Array.isArray(data.theoryNotes)) allCourses[code].theoryNotes = data.theoryNotes;
+              if (Array.isArray(data.formulas)) allCourses[code].formulas = data.formulas;
+              if (Array.isArray(data.exams)) allCourses[code].exams = data.exams;
+              allCourses[code]._repoLoaded = true;
+              saveAllCourses();
+              renderHomeSubjects();
+            }
+          })
+          .catch(() => {});
+      });
+    });
+  </script>
+</body>
+</html>
