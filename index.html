@@ -3010,35 +3010,37 @@ ${text}`;
         showToast('Primero subí el PDF de la letra (o pegá el Markdown).');
         return;
       }
-      const msg = `Actuá como docente titular de ${courseState.name} (${activeCourse} - FCEA UdelaR). Convertí este parcial en Markdown en un JSON válido (sin texto fuera del JSON) para estudiarlo pregunta por pregunta (1×1) con esta estructura exacta:
-{
-  "title": "Nombre del parcial o revisión",
-  "pattern": "Temas principales evaluados",
-  "steps": [
-    {
-      "prompt": "Enunciado completo y limpio de la Pregunta 1 (conservando todos los datos numéricos y fechas)",
-      "type": "journal",
-      "options": [],
-      "correctIndex": null,
-      "solution": "Si hay solución adjunta o evidente, incluirla; si no, dejar 'Pendiente de pauta oficial'"
-    },
-    {
-      "prompt": "Enunciado de Pregunta 2 si es múltiple opción",
-      "type": "mc",
-      "options": ["Opción A", "Opción B", "Opción C", "Opción D"],
-      "correctIndex": 0,
-      "solution": "Justificación breve"
-    }
-  ]
-}
-
-REGLAS:
-1) Ignorá carátulas o instrucciones administrativas de portada.
-2) Creá un objeto en "steps" por cada pregunta/ejercicio del parcial en orden correlativo.
-3) En "type" usá: "mc" (múltiple opción con arreglo "options"), "journal" (asientos contables), "numeric" (cálculo de un importe) o "development" (desarrollo teórico/práctico).
-
-LETRA DEL PARCIAL (MARKDOWN):
-${promptText}`;
+      const msg = [
+        `Actuá como docente titular de ${courseState.name} (${activeCourse} - FCEA UdelaR). Convertí este parcial en Markdown en un JSON válido (sin texto fuera del JSON) para estudiarlo pregunta por pregunta (1×1) con esta estructura exacta:`,
+        '{',
+        '  "title": "Nombre del parcial o revisión",',
+        '  "pattern": "Temas principales evaluados",',
+        '  "steps": [',
+        '    {',
+        '      "prompt": "Enunciado completo y limpio de la Pregunta 1 (conservando todos los datos numéricos y fechas)",',
+        '      "type": "journal",',
+        '      "options": [],',
+        '      "correctIndex": null,',
+        '      "solution": "Si hay solución adjunta o evidente, incluirla; si no, dejar \'Pendiente de pauta oficial\'"',
+        '    },',
+        '    {',
+        '      "prompt": "Enunciado de Pregunta 2 si es múltiple opción",',
+        '      "type": "mc",',
+        '      "options": ["Opción A", "Opción B", "Opción C", "Opción D"],',
+        '      "correctIndex": 0,',
+        '      "solution": "Justificación breve"',
+        '    }',
+        '  ]',
+        '}',
+        '',
+        'REGLAS:',
+        '1) Ignorá carátulas o instrucciones administrativas de portada.',
+        '2) Creá un objeto en "steps" por cada pregunta/ejercicio del parcial en orden correlativo.',
+        '3) En "type" usá: "mc" (múltiple opción con arreglo "options"), "journal" (asientos contables), "numeric" (cálculo de un importe) o "development" (desarrollo teórico/práctico).',
+        '',
+        'LETRA DEL PARCIAL (MARKDOWN):',
+        promptText
+      ].join('\n');
       copyToClipboardSafe(msg);
       playSoundEffect('success');
       showToast('✓ Copiado: Prompt Parcial → JSON 1×1. Pegalo en Gemini y luego usá "3️⃣ Pegar JSON Parcial".');
