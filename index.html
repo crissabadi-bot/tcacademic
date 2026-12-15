@@ -535,10 +535,17 @@
         </button>
       </div>
 
+      <!-- PESTAÑAS DE FILTRO POR UNIDAD (TEÓRICO) -->
+      <div id="theory-unit-tabs" class="flex flex-wrap items-center gap-2"></div>
+
       <div id="add-theory-form" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
         <h3 class="font-serif text-sm font-bold text-white">Agregar Ficha Conceptual</h3>
-        <input type="text" id="new-theory-title" placeholder="Título del concepto (ej: Principio de Devengado)"
-          class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <input type="text" id="new-theory-unit" placeholder="Unidad (ej: Unidad 8 · Ajustes)"
+            class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-sky-300 font-mono" />
+          <input type="text" id="new-theory-title" placeholder="Título del concepto (ej: Principio de Devengado)"
+            class="sm:col-span-2 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white" />
+        </div>
         <textarea id="new-theory-formal" rows="3" placeholder="Definición técnica / criterio de cátedra..."
           class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white"></textarea>
         <textarea id="new-theory-eli5" rows="2" placeholder="Explicación simple (ELI5 / Analogía cotidiana)..."
@@ -549,14 +556,7 @@
         </div>
       </div>
 
-      <div id="theory-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-
-      <div id="accounts-plan-section" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="font-serif text-base font-bold text-white">📒 Plan de Cuentas de Referencia</h3>
-          <div class="flex items-center gap-2">
-            <input type="text" id="new-account-input" placeholder="Nueva cuenta..."
-              class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white" />
+      <div id="theory-cards-grid" class="space-y-6"></div>
             <button type="button" onclick="addNewAccount()"
               class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold cursor-pointer">+ Sumar</button>
           </div>
@@ -569,8 +569,8 @@
     <section id="view-formulas" class="hidden space-y-5 animate-enter">
       <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-5">
         <div>
-          <h2 class="font-serif text-lg sm:text-xl font-bold text-white">∑ Fórmulas & Cálculos Clave</h2>
-          <p class="text-xs text-slate-400">Ecuaciones críticas con desglose de 1 línea por variable (qué incluye y qué excluye).</p>
+          <h2 class="font-serif text-lg sm:text-xl font-bold text-white">∑ Fórmulas & Cálculos Clave por Unidad</h2>
+          <p class="text-xs text-slate-400">Ecuaciones críticas organizadas por unidad con desglose de 1 línea por variable.</p>
         </div>
         <button type="button" onclick="toggleAddFormulaForm()"
           class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition cursor-pointer">
@@ -578,9 +578,16 @@
         </button>
       </div>
 
+      <!-- PESTAÑAS DE FILTRO POR UNIDAD (FÓRMULAS) -->
+      <div id="formulas-unit-tabs" class="flex flex-wrap items-center gap-2"></div>
+
       <div id="add-formula-form" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-        <input type="text" id="new-formula-title" placeholder="Nombre del cálculo (ej: Devengamiento Mensual de Póliza)"
-          class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <input type="text" id="new-formula-unit" placeholder="Unidad (ej: Unidad 8 · Seguros)"
+            class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-amber-300 font-mono" />
+          <input type="text" id="new-formula-title" placeholder="Nombre del cálculo (ej: Devengamiento Mensual de Póliza)"
+            class="sm:col-span-2 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white" />
+        </div>
         <input type="text" id="new-formula-eq" placeholder="Ecuación (ej: Pérdida = (Prima Neta sin IVA / Meses Vigencia) × Meses Transcurridos)"
           class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-mono text-amber-300" />
         <textarea id="new-formula-vars" rows="3" placeholder="Desglose (1 línea por variable, ej: Prima Neta = Total factura dividido 1,22. No incluir IVA.)"
@@ -591,7 +598,7 @@
         </div>
       </div>
 
-      <div id="formulas-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div id="formulas-list" class="space-y-6"></div>
     </section>
 
     <!-- VISTA 4: PARCIALES PASADOS -->
@@ -1138,12 +1145,14 @@
         theoryNotes: [
           {
             id: 'th-def-1',
+            unit: 'Unidad 7 · Marco Conceptual',
             title: 'Principio de lo Devengado',
             formal: 'Los efectos de las transacciones y demás sucesos se reconocen cuando ocurren (y no cuando se recibe o paga dinero u otro equivalente al efectivo), informándose en los estados contables de los períodos con los cuales se relacionan.',
             eli5: 'Si alquilaste un local en noviembre pero lo pagás en diciembre, el gasto es de noviembre. La contabilidad saca la foto de cuándo pasó el hecho, no de cuándo salió la plata.'
           },
           {
             id: 'th-def-2',
+            unit: 'Unidad 9 · Hoja de Trabajo',
             title: 'Hoja de Trabajo (Naturaleza Extracontable)',
             formal: 'La Hoja de Trabajo es una herramienta extracontable (no obligatoria) que resume el balancete de saldos, los ajustes, los saldos ajustados y clasifica cada cuenta en Estado de Resultados (Pérdidas/Ganancias) o Estado de Situación Financiera (Activo / Pasivo y Patrimonio).',
             eli5: 'Es como el borrador gigante de un contador antes de pasar en limpio el cierre del año: te deja ver todas las cuentas juntas y comprobar que todo cuadre.'
@@ -1152,6 +1161,7 @@
         formulas: [
           {
             id: 'fm-def-1',
+            unit: 'Unidad 8 · Ajustes por Balance',
             title: 'Devengamiento Lineal de Pólizas y Alquileres',
             equation: 'Resultado Devengado = (Importe Neto sin IVA / Meses Totales) × Meses Transcurridos en el Ejercicio',
             variables: [
@@ -1257,13 +1267,19 @@
         } else if (type === 'success') {
           synth.triggerAttackRelease('E5', '16n');
           setTimeout(() => synth.triggerAttackRelease('G5', '16n'), 90);
+          setTimeout(() => synth.triggerAttackRelease('C6', '8n'), 180);
         } else if (type === 'error') {
-          synth.triggerAttackRelease('A3', '16n');
-        } else if (type === 'fanfare' || type === 'celebration_4') {
-          ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => setTimeout(() => synth.triggerAttackRelease(n, '16n'), i * 95));
-        } else if (type === 'classroom_bell') {
-          synth.volume.value = -10;
-          synth.triggerAttackRelease('B5', '4n');
+          synth.triggerAttackRelease('F4', '16n');
+          setTimeout(() => synth.triggerAttackRelease('Db4', '8n'), 120);
+        } else if (type === 'fanfare') {
+          synth.triggerAttackRelease('C5', '16n');
+          setTimeout(() => synth.triggerAttackRelease('E5', '16n'), 100);
+          setTimeout(() => synth.triggerAttackRelease('G5', '16n'), 200);
+          setTimeout(() => synth.triggerAttackRelease('C6', '4n'), 300);
+        } else if (type === 'alarm') {
+          synth.triggerAttackRelease('A5', '8n');
+          setTimeout(() => synth.triggerAttackRelease('E5', '8n'), 180);
+          setTimeout(() => synth.triggerAttackRelease('A5', '4n'), 360);
         }
       } catch (e) {}
     };
@@ -1274,13 +1290,13 @@
     function initStorage() {
       try {
         const savedSettings = JSON.parse(localStorage.getItem('fcea_app_settings') || 'null');
-        if (savedSettings) appSettings = { ...appSettings, ...savedSettings };
-        const savedKey = localStorage.getItem('fcea_gemini_key');
-        if (savedKey) appSettings.geminiApiKey = savedKey;
-      } catch (e) {}
+        if (savedSettings && typeof savedSettings === 'object') {
+          appSettings = { ...appSettings, ...savedSettings };
+        }
+        const savedLogs = JSON.parse(localStorage.getItem('fcea_pomo_logs') || 'null');
+        if (Array.isArray(savedLogs)) pomoLogs = savedLogs;
 
-      try {
-        const savedCourses = JSON.parse(localStorage.getItem('fcea_all_courses') || 'null');
+        const savedCourses = JSON.parse(localStorage.getItem('fcea_courses_v2') || 'null');
         if (savedCourses && typeof savedCourses === 'object' && Object.keys(savedCourses).length > 0) {
           allCourses = savedCourses;
         } else {
@@ -1291,18 +1307,61 @@
         allCourses = JSON.parse(JSON.stringify(DEFAULT_COURSES));
       }
 
-      const lastActive = localStorage.getItem('fcea_active_course');
-      activeCourse = lastActive && allCourses[lastActive] ? lastActive : Object.keys(allCourses)[0] || 'C10';
-      loadCourseData(activeCourse);
+      const lastCourse = localStorage.getItem('fcea_active_course');
+      const initialCode = lastCourse && allCourses[lastCourse] ? lastCourse : Object.keys(allCourses)[0];
+      loadCourseData(initialCode);
       updateAiIndicatorDot();
     }
 
     function saveAllCourses() {
       try {
-        localStorage.setItem('fcea_all_courses', JSON.stringify(allCourses));
+        localStorage.setItem('fcea_courses_v2', JSON.stringify(allCourses));
       } catch (e) {
-        showToast('Aviso: almacenamiento local lleno. Exportá un respaldo JSON.');
+        showToast('Aviso: espacio local lleno. Exportá un respaldo en Opciones.');
       }
+    }
+
+    function inferUnitFromContent(item, fallback = 'General / Sin Unidad') {
+      if (item && item.unit && String(item.unit).trim()) return String(item.unit).trim();
+      const raw = `${item?.topic || ''} ${item?.title || ''} ${item?.formal || ''} ${item?.equation || ''}`;
+      const explicitUnit = raw.match(/Unidad\s*\d+(?:\s*[·\-–:]\s*[^\n·]+)?/i);
+      if (explicitUnit) return explicitUnit[0].trim();
+
+      const low = raw.toLowerCase();
+      if (/hoja de trabajo|asiento de cierre|reapertura|cuenta puente|p[eé]rdidas y ganancias/.test(low)) {
+        return 'Unidad 9 · Hoja de Trabajo y Cierre';
+      }
+      if (/ajuste|seguros|intereses.*vencer|concurso|incobrables|arqueo|compensaci[oó]n|adelantado|devengamiento/.test(low)) {
+        return 'Unidad 8 · Ajustes por Balance';
+      }
+      if (/devengado|empresa en marcha|marco conceptual|iva|tratamiento del iva/.test(low)) {
+        return 'Unidad 7 · Marco Conceptual y Normativa';
+      }
+      return fallback;
+    }
+
+    function migrateCourseUnits(c) {
+      if (!c) return false;
+      let changed = false;
+      (c.theoryNotes || []).forEach(th => {
+        if (!th.unit || !String(th.unit).trim()) {
+          th.unit = inferUnitFromContent(th, 'Unidad 7 · Conceptos Base');
+          changed = true;
+        }
+      });
+      (c.formulas || []).forEach(fm => {
+        if (!fm.unit || !String(fm.unit).trim()) {
+          fm.unit = inferUnitFromContent(fm, 'Unidad 8 · Cálculos y Ajustes');
+          changed = true;
+        }
+      });
+      (c.exercises || []).forEach(ex => {
+        if (!ex.unit || !String(ex.unit).trim()) {
+          ex.unit = inferUnitFromContent(ex, 'Práctica General');
+          changed = true;
+        }
+      });
+      return changed;
     }
 
     function loadCourseData(code) {
@@ -1316,6 +1375,11 @@
       courseState.accounts = courseState.accounts || [];
       courseState.completedIds = courseState.completedIds || [];
       courseState.failedIds = courseState.failedIds || [];
+      if (migrateCourseUnits(courseState)) {
+        saveAllCourses();
+      }
+      selectedTheoryUnit = 'ALL';
+      selectedFormulaUnit = 'ALL';
       localStorage.setItem('fcea_active_course', code);
 
       const tag = document.getElementById('nav-current-course-tag');
@@ -2133,7 +2197,8 @@
   "exercises": [
     {
       "id": "ex-1",
-      "topic": "Unidad · Tema específico",
+      "unit": "Unidad X · Nombre de la Unidad",
+      "topic": "Unidad X · Tema específico",
       "type": "journal",
       "hint": "Pista conceptual breve para el estudiante",
       "prompt": "Enunciado completo con fechas e importes claros",
@@ -2142,7 +2207,8 @@
     },
     {
       "id": "ex-2",
-      "topic": "Unidad · Tema teórico",
+      "unit": "Unidad X · Nombre de la Unidad",
+      "topic": "Unidad X · Tema teórico",
       "type": "mc",
       "hint": "Criterio a recordar",
       "prompt": "Pregunta conceptual tipo parcial",
@@ -2154,6 +2220,7 @@
   "theoryNotes": [
     {
       "id": "th-1",
+      "unit": "Unidad X · Nombre de la Unidad",
       "title": "Título del concepto o criterio",
       "formal": "Definición técnica rigurosa según cátedra FCEA (2 a 5 líneas)",
       "eli5": "Explicación intuitiva en palabras simples con ejemplo cotidiano"
@@ -2162,6 +2229,7 @@
   "formulas": [
     {
       "id": "fm-1",
+      "unit": "Unidad X · Nombre de la Unidad",
       "title": "Nombre del cálculo o fórmula",
       "equation": "Variable = Expresión matemática clara",
       "variables": ["Variable 1: qué incluye y qué excluye", "Variable 2: criterio temporal o impositivo"]
@@ -2169,10 +2237,11 @@
   ]
 }
 
-REGLAS DE EXHAUSTIVIDAD:
-1) Extraé TODAS las fórmulas explícitas e implícitas del material (prorrateos, devengamientos, intereses, seguros a pagar/pagados por adelantado/a vencer, quitas, resultado del ejercicio).
-2) Generá 1 ficha teórica completa (con "formal" y "eli5") por cada concepto, clasificación o caso especial del documento, sin omitir las páginas finales.
-3) Generá entre 10 y 15 ejercicios variados cubriendo todos los ejemplos numéricos y casos del texto.
+REGLAS DE EXHAUSTIVIDAD Y CLASIFICACIÓN POR UNIDAD:
+1) Identificá el número y nombre de la Unidad de cada fuente/encabezado (ej: "Unidad 8 · Ajustes por Balance", "Unidad 9 · Hoja de Trabajo") y completá SIEMPRE el campo "unit" en cada ejercicio, ficha teórica y fórmula.
+2) Extraé TODAS las fórmulas explícitas e implícitas del material (prorrateos, devengamientos, intereses, seguros a pagar/pagados por adelantado/a vencer, quitas, resultado del ejercicio).
+3) Generá 1 ficha teórica completa (con "formal" y "eli5") por cada concepto, clasificación o caso especial del documento, sin omitir las páginas finales.
+4) Generá entre 10 y 15 ejercicios variados cubriendo todos los ejemplos numéricos y casos del texto.
 
 MATERIAL FUENTE (MARKDOWN):
 ${text}`;
@@ -2186,35 +2255,98 @@ ${text}`;
       showToast('✓ Copiado: Prompt + Markdown listos para pegar en Gemini.');
     }
 
+    let selectedTheoryUnit = 'ALL';
+    let selectedFormulaUnit = 'ALL';
+
+    function selectTheoryUnitFilter(unit) {
+      playSoundEffect('click');
+      selectedTheoryUnit = unit;
+      renderTheoryAndAccounts();
+    }
+
+    function selectFormulaUnitFilter(unit) {
+      playSoundEffect('click');
+      selectedFormulaUnit = unit;
+      renderFormulas();
+    }
+
+    function groupItemsByUnit(items, defaultUnitLabel) {
+      const map = new Map();
+      items.forEach(it => {
+        const u = (it.unit && String(it.unit).trim()) || inferUnitFromContent(it, defaultUnitLabel);
+        if (!map.has(u)) map.set(u, []);
+        map.get(u).push(it);
+      });
+      return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0], 'es', { numeric: true }));
+    }
+
     function renderTheoryAndAccounts() {
       if (!courseState) return;
       const query = (document.getElementById('theory-search')?.value || '').toLowerCase().trim();
+      const allNotes = courseState.theoryNotes || [];
+      const allGrouped = groupItemsByUnit(allNotes, 'Unidad General');
+
+      const tabsEl = document.getElementById('theory-unit-tabs');
+      if (tabsEl) {
+        if (allGrouped.length <= 1) {
+          tabsEl.innerHTML = '';
+        } else {
+          tabsEl.innerHTML = [
+            `<button type="button" onclick="selectTheoryUnitFilter('ALL')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${selectedTheoryUnit === 'ALL' ? 'bg-sky-500/20 border-sky-500/50 text-sky-200' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'}">Todas (${allNotes.length})</button>`,
+            ...allGrouped.map(([u, list]) => `
+              <button type="button" onclick="selectTheoryUnitFilter('${escapeHtml(u).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${selectedTheoryUnit === u ? 'bg-sky-500/20 border-sky-500/50 text-sky-200' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'}">
+                ${escapeHtml(u)} (${list.length})
+              </button>
+            `)
+          ].join('');
+        }
+      }
+
       const grid = document.getElementById('theory-cards-grid');
       if (grid) {
-        const notes = (courseState.theoryNotes || []).filter(n =>
-          !query ||
-          (n.title || '').toLowerCase().includes(query) ||
-          (n.formal || '').toLowerCase().includes(query) ||
-          (n.eli5 || '').toLowerCase().includes(query)
-        );
-        grid.innerHTML = notes.length === 0
-          ? '<p class="text-xs text-slate-500 col-span-full py-6 text-center">No se encontraron fichas teóricas.</p>'
-          : notes.map(n => `
-            <div class="bg-slate-900/95 border border-slate-800 hover:border-sky-500/40 card-glow rounded-2xl p-5 space-y-3">
-              <div class="flex items-start justify-between gap-2">
-                <h3 class="font-serif text-base font-bold text-white">${escapeHtml(n.title)}</h3>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  ${n.eli5 ? `<button type="button" onclick="toggleEli5Card('${escapeHtml(n.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold cursor-pointer">💡 ELI5</button>` : ''}
-                  <button type="button" onclick="deleteTheoryCard('${escapeHtml(n.id)}')" title="Eliminar ficha" class="px-2 py-1 rounded-lg bg-slate-950 hover:bg-rose-950/50 border border-slate-800 text-slate-500 hover:text-rose-300 text-[11px] cursor-pointer">✕</button>
+        const notes = allNotes.filter(n => {
+          const u = (n.unit && String(n.unit).trim()) || inferUnitFromContent(n, 'Unidad General');
+          if (selectedTheoryUnit !== 'ALL' && u !== selectedTheoryUnit) return false;
+          if (!query) return true;
+          return (
+            u.toLowerCase().includes(query) ||
+            (n.title || '').toLowerCase().includes(query) ||
+            (n.formal || '').toLowerCase().includes(query) ||
+            (n.eli5 || '').toLowerCase().includes(query)
+          );
+        });
+
+        const groupedFiltered = groupItemsByUnit(notes, 'Unidad General');
+        grid.innerHTML = groupedFiltered.length === 0
+          ? '<p class="text-xs text-slate-500 py-6 text-center">No se encontraron fichas teóricas para este filtro.</p>'
+          : groupedFiltered.map(([unitName, unitNotes]) => `
+            <div class="space-y-3">
+              <div class="flex items-center justify-between border-b border-sky-500/30 pb-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-300 font-mono text-xs font-bold">📚 ${escapeHtml(unitName)}</span>
+                  <span class="text-xs font-mono text-slate-500">${unitNotes.length} ficha(s)</span>
                 </div>
               </div>
-              <div class="space-y-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
-                ${renderAcademicSyntax(n.formal)}
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${unitNotes.map(n => `
+                  <div class="bg-slate-900/95 border border-slate-800 hover:border-sky-500/40 card-glow rounded-2xl p-5 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                      <h3 class="font-serif text-base font-bold text-white">${escapeHtml(n.title)}</h3>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        ${n.eli5 ? `<button type="button" onclick="toggleEli5Card('${escapeHtml(n.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold cursor-pointer">💡 ELI5</button>` : ''}
+                        <button type="button" onclick="deleteTheoryCard('${escapeHtml(n.id)}')" title="Eliminar ficha" class="px-2 py-1 rounded-lg bg-slate-950 hover:bg-rose-950/50 border border-slate-800 text-slate-500 hover:text-rose-300 text-[11px] cursor-pointer">✕</button>
+                      </div>
+                    </div>
+                    <div class="space-y-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                      ${renderAcademicSyntax(n.formal)}
+                    </div>
+                    ${n.eli5 ? `<div id="eli5-${escapeHtml(n.id)}" class="hidden p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
+                      <strong class="block text-amber-300 mb-1">En criollo (ELI5):</strong>
+                      ${escapeHtml(n.eli5)}
+                    </div>` : ''}
+                  </div>
+                `).join('')}
               </div>
-              ${n.eli5 ? `<div id="eli5-${escapeHtml(n.id)}" class="hidden p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
-                <strong class="block text-amber-300 mb-1">En criollo (ELI5):</strong>
-                ${escapeHtml(n.eli5)}
-              </div>` : ''}
             </div>
           `).join('');
       }
@@ -2249,6 +2381,7 @@ ${text}`;
             items: {
               type: 'OBJECT',
               properties: {
+                unit: { type: 'STRING' },
                 topic: { type: 'STRING' },
                 type: { type: 'STRING' },
                 hint: { type: 'STRING' },
@@ -2268,7 +2401,7 @@ ${text}`;
                 },
                 explanation: { type: 'STRING' }
               },
-              required: ['topic', 'type', 'prompt', 'explanation']
+              required: ['unit', 'topic', 'type', 'prompt', 'explanation']
             }
           },
           theoryNotes: {
@@ -2276,11 +2409,12 @@ ${text}`;
             items: {
               type: 'OBJECT',
               properties: {
+                unit: { type: 'STRING' },
                 title: { type: 'STRING' },
                 formal: { type: 'STRING' },
                 eli5: { type: 'STRING' }
               },
-              required: ['title', 'formal', 'eli5']
+              required: ['unit', 'title', 'formal', 'eli5']
             }
           },
           formulas: {
@@ -2288,11 +2422,12 @@ ${text}`;
             items: {
               type: 'OBJECT',
               properties: {
+                unit: { type: 'STRING' },
                 title: { type: 'STRING' },
                 equation: { type: 'STRING' },
                 variables: { type: 'ARRAY', items: { type: 'STRING' } }
               },
-              required: ['title', 'equation', 'variables']
+              required: ['unit', 'title', 'equation', 'variables']
             }
           }
         },
@@ -2333,7 +2468,7 @@ ${text}`;
 
           const data = await callGeminiAPI({
             onStatus: msg => { status.textContent = `[Bloque ${cIdx + 1}/${chunks.length}] ${msg}`; },
-            systemPrompt: `Sos docente titular de ${courseState.name} (${activeCourse} - FCEA UdelaR). Recibís un repartido ya estructurado en Markdown. Tu misión es generar el JSON final enriquecido sin omitir temas:\n1) FICHAS TEÓRICAS ("theoryNotes"): Creá 1 ficha por cada concepto, clasificación, criterio o caso especial del tramo. Completá SIEMPRE "formal" (definición precisa de cátedra de 2 a 5 líneas) y "eli5" (explicación intuitiva con ejemplo cotidiano). Evitá repetir títulos ya extraídos: ${alreadyLoaded}.\n2) FÓRMULAS Y REGLAS DE CÁLCULO ("formulas"): Extraé TODAS las ecuaciones explícitas e implícitas (prorrateos, devengamientos mensuales, intereses, seguros a pagar / pagados por adelantado / a vencer, quitas concursales, resultado del ejercicio) escribiéndolas como fórmula matemática clara en "equation" y detallando en "variables" qué incluye y qué excluye cada término.\n3) EJERCICIOS PRÁCTICOS ("exercises"): Creá entre 6 y 10 ejercicios tipo parcial basados en los ejemplos de este tramo. Usá "type": "journal" (con "expectedRows" exactos) cuando involucre asientos/ajustes contables, o "type": "mc" (con 4 "options" y "correctIndex" 0-3) para preguntas conceptuales o de cálculo.`,
+            systemPrompt: `Sos docente titular de ${courseState.name} (${activeCourse} - FCEA UdelaR). Recibís un repartido ya estructurado en Markdown. Tu misión es generar el JSON final enriquecido sin omitir temas y clasificándolo por Unidad:\n1) UNIDAD ("unit"): Identificá en el texto a qué unidad pertenece cada contenido (ej: "Unidad 8 · Ajustes por Balance", "Unidad 9 · Hoja de Trabajo") y asignala SIEMPRE en "unit".\n2) FICHAS TEÓRICAS ("theoryNotes"): Creá 1 ficha por cada concepto, clasificación, criterio o caso especial del tramo. Completá SIEMPRE "unit", "formal" (definición precisa de cátedra de 2 a 5 líneas) y "eli5" (explicación intuitiva con ejemplo cotidiano). Evitá repetir títulos ya extraídos: ${alreadyLoaded}.\n3) FÓRMULAS Y REGLAS DE CÁLCULO ("formulas"): Extraé TODAS las ecuaciones explícitas e implícitas (prorrateos, devengamientos mensuales, intereses, seguros a pagar / pagados por adelantado / a vencer, quitas concursales, resultado del ejercicio) escribiéndolas como fórmula matemática clara en "equation" y detallando en "variables" qué incluye y qué excluye cada término.\n4) EJERCICIOS PRÁCTICOS ("exercises"): Creá entre 6 y 10 ejercicios tipo parcial basados en los ejemplos de este tramo. Usá "type": "journal" (con "expectedRows" exactos) cuando involucre asientos/ajustes contables, o "type": "mc" (con 4 "options" y "correctIndex" 0-3) para preguntas conceptuales o de cálculo.`,
             userPrompt: `Procesá íntegramente este bloque (${cIdx + 1} de ${chunks.length}):\n\n${chunks[cIdx]}`,
             jsonSchema: schema
           });
@@ -2341,6 +2476,7 @@ ${text}`;
           (data.exercises || []).forEach(ex => {
             if (!ex.prompt) return;
             ex.id = 'ex-ai-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+            ex.unit = (ex.unit && ex.unit.trim()) || inferUnitFromContent(ex, 'Práctica General');
             courseState.exercises.push(ex);
             totalExercises++;
             if (Array.isArray(ex.expectedRows)) {
@@ -2359,6 +2495,7 @@ ${text}`;
             if (currentTheorySet.has(k)) return;
             currentTheorySet.add(k);
             th.id = 'th-ai-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+            th.unit = (th.unit && th.unit.trim()) || inferUnitFromContent(th, 'Unidad General');
             courseState.theoryNotes.unshift(th);
             totalTheory++;
           });
@@ -2368,6 +2505,7 @@ ${text}`;
             if (currentFormulaSet.has(k)) return;
             currentFormulaSet.add(k);
             fm.id = 'fm-ai-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+            fm.unit = (fm.unit && fm.unit.trim()) || inferUnitFromContent(fm, 'Unidad General');
             courseState.formulas.unshift(fm);
             totalFormulas++;
           });
@@ -2400,54 +2538,20 @@ ${text}`;
     }
 
     function saveNewTheoryCard() {
+      const unit = document.getElementById('new-theory-unit')?.value.trim() || 'Unidad General';
       const title = document.getElementById('new-theory-title').value.trim();
       const formal = document.getElementById('new-theory-formal').value.trim();
       const eli5 = document.getElementById('new-theory-eli5').value.trim();
       if (!title || !formal) return;
-      courseState.theoryNotes.unshift({ id: 'th-' + Date.now(), title, formal, eli5 });
+      courseState.theoryNotes.unshift({ id: 'th-' + Date.now(), unit, title, formal, eli5 });
       saveAllCourses();
       toggleAddTheoryForm();
       renderTheoryAndAccounts();
       playSoundEffect('success');
     }
 
-    function addNewAccount() {
-      const inp = document.getElementById('new-account-input');
-      const val = inp.value.trim();
-      if (!val) return;
-      if (!courseState.accounts.includes(val)) {
-        courseState.accounts.push(val);
-        saveAllCourses();
-        renderTheoryAndAccounts();
-        populateAccountsDatalist();
-      }
-      inp.value = '';
-    }
-
-    function renderFormulas() {
-      if (!courseState) return;
-      const list = document.getElementById('formulas-list');
-      if (!list) return;
-      const formulas = courseState.formulas || [];
-      list.innerHTML = formulas.length === 0
-        ? '<p class="text-xs text-slate-500 col-span-full py-6 text-center">No hay fórmulas cargadas en esta materia todavía.</p>'
-        : formulas.map(f => `
-          <div class="bg-slate-900/95 border border-slate-800 hover:border-amber-500/40 card-glow rounded-2xl p-5 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <h3 class="font-serif text-base font-bold text-amber-300">${escapeHtml(f.title)}</h3>
-              <button type="button" onclick="deleteFormula('${escapeHtml(f.id)}')" title="Eliminar fórmula" class="px-2 py-1 rounded-lg bg-slate-950 hover:bg-rose-950/50 border border-slate-800 text-slate-500 hover:text-rose-300 text-[11px] shrink-0 cursor-pointer">✕</button>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs sm:text-sm text-emerald-300 font-bold">
-              ${escapeHtml(f.equation)}
-            </div>
-            <ul class="space-y-1.5 text-xs text-slate-300">
-              ${(f.variables || []).map(v => `<li class="pl-3 border-l-2 border-amber-500/50">${escapeHtml(v)}</li>`).join('')}
-            </ul>
-          </div>
-        `).join('');
-    }
-
     function deleteTheoryCard(id) {
+      if (!courseState) return;
       courseState.theoryNotes = (courseState.theoryNotes || []).filter(n => n.id !== id);
       saveAllCourses();
       renderTheoryAndAccounts();
@@ -2455,12 +2559,81 @@ ${text}`;
       showToast('Ficha teórica eliminada.');
     }
 
-    function deleteFormula(id) {
-      courseState.formulas = (courseState.formulas || []).filter(f => f.id !== id);
-      saveAllCourses();
-      renderFormulas();
-      renderSubjectHub();
-      showToast('Fórmula eliminada.');
+    function addNewAccount() {
+      const inp = document.getElementById('new-account-input');
+      if (!inp || !courseState) return;
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!(courseState.accounts || []).some(a => a.toLowerCase() === val.toLowerCase())) {
+        courseState.accounts.push(val);
+        saveAllCourses();
+        populateAccountsDatalist();
+        renderTheoryAndAccounts();
+        playSoundEffect('success');
+      }
+      inp.value = '';
+    }
+
+    function renderFormulas() {
+      if (!courseState) return;
+      const allFormulas = courseState.formulas || [];
+      const allGrouped = groupItemsByUnit(allFormulas, 'Unidad General');
+
+      const tabsEl = document.getElementById('formulas-unit-tabs');
+      if (tabsEl) {
+        if (allGrouped.length <= 1) {
+          tabsEl.innerHTML = '';
+        } else {
+          tabsEl.innerHTML = [
+            `<button type="button" onclick="selectFormulaUnitFilter('ALL')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${selectedFormulaUnit === 'ALL' ? 'bg-amber-500/20 border-amber-500/50 text-amber-200' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'}">Todas (${allFormulas.length})</button>`,
+            ...allGrouped.map(([u, list]) => `
+              <button type="button" onclick="selectFormulaUnitFilter('${escapeHtml(u).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${selectedFormulaUnit === u ? 'bg-amber-500/20 border-amber-500/50 text-amber-200' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'}">
+                ${escapeHtml(u)} (${list.length})
+              </button>
+            `)
+          ].join('');
+        }
+      }
+
+      const listEl = document.getElementById('formulas-list');
+      if (!listEl) return;
+
+      const filtered = allFormulas.filter(fm => {
+        const u = (fm.unit && String(fm.unit).trim()) || inferUnitFromContent(fm, 'Unidad General');
+        return selectedFormulaUnit === 'ALL' || u === selectedFormulaUnit;
+      });
+
+      const groupedFiltered = groupItemsByUnit(filtered, 'Unidad General');
+      listEl.innerHTML = groupedFiltered.length === 0
+        ? '<p class="text-xs text-slate-500 py-6 text-center">No hay fórmulas cargadas para esta unidad.</p>'
+        : groupedFiltered.map(([unitName, unitFormulas]) => `
+          <div class="space-y-3">
+            <div class="flex items-center justify-between border-b border-amber-500/30 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300 font-mono text-xs font-bold">∑ ${escapeHtml(unitName)}</span>
+                <span class="text-xs font-mono text-slate-500">${unitFormulas.length} fórmula(s)</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${unitFormulas.map(fm => `
+                <div class="bg-slate-900/95 border border-slate-800 hover:border-amber-500/40 card-glow rounded-2xl p-5 space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <h3 class="font-serif text-base font-bold text-white">${escapeHtml(fm.title)}</h3>
+                    <button type="button" onclick="deleteFormula('${escapeHtml(fm.id)}')" title="Eliminar fórmula" class="px-2 py-1 rounded-lg bg-slate-950 hover:bg-rose-950/50 border border-slate-800 text-slate-500 hover:text-rose-300 text-[11px] cursor-pointer shrink-0">✕</button>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-950 border border-amber-500/25 font-mono text-xs sm:text-sm text-amber-300 break-words">
+                    ${escapeHtml(fm.equation)}
+                  </div>
+                  ${Array.isArray(fm.variables) && fm.variables.length ? `
+                    <ul class="space-y-1 text-xs text-slate-300 list-disc pl-4">
+                      ${fm.variables.map(v => `<li>${escapeHtml(v)}</li>`).join('')}
+                    </ul>
+                  ` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
     }
 
     function toggleAddFormulaForm() {
@@ -2468,165 +2641,80 @@ ${text}`;
     }
 
     function saveNewFormula() {
+      const unit = document.getElementById('new-formula-unit')?.value.trim() || 'Unidad General';
       const title = document.getElementById('new-formula-title').value.trim();
       const equation = document.getElementById('new-formula-eq').value.trim();
       const variables = document.getElementById('new-formula-vars').value.split('\n').map(s => s.trim()).filter(Boolean);
       if (!title || !equation) return;
-      courseState.formulas.unshift({ id: 'fm-' + Date.now(), title, equation, variables });
+      courseState.formulas.unshift({ id: 'fm-' + Date.now(), unit, title, equation, variables });
       saveAllCourses();
       toggleAddFormulaForm();
       renderFormulas();
       playSoundEffect('success');
     }
 
+    function deleteFormula(id) {
+      if (!courseState) return;
+      courseState.formulas = (courseState.formulas || []).filter(f => f.id !== id);
+      saveAllCourses();
+      renderFormulas();
+      renderSubjectHub();
+      showToast('Fórmula eliminada.');
+    }
+
     // -----------------------------------------------------------
-    // 8. PARCIALES PASADOS (PARSEO 1-A-1 Y TEMPORIZADOR PROPIO)
+    // 8. MÓDULO DE PARCIALES PASADOS Y SIMULACRO 1x1
     // -----------------------------------------------------------
     let selectedExamId = null;
-    let examSteps = [];
-    let examStepIdx = 0;
-    let examStepAnswers = {};
-    let examShowSolutionAlongside = false;
-    let examTimerSeconds = 45 * 60;
-    let examTimerEndTime = null;
-    let examTimerInterval = null;
+    let currentExamStepIdx = 0;
+    let examViewMode = 'interactive';
+    let examTimerTotalSec = 45 * 60;
+    let examTimerRemainingSec = 45 * 60;
     let examTimerRunning = false;
-
-    function formatClock(sec) {
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    }
-
-    function renderExamTimerUI() {
-      const disp = document.getElementById('exam-timer-display');
-      if (disp) {
-        disp.textContent = formatClock(examTimerSeconds);
-        disp.className = examTimerSeconds <= 120
-          ? 'font-mono text-base sm:text-lg font-bold text-amber-400 tabular-nums px-1 animate-pulse'
-          : 'font-mono text-base sm:text-lg font-bold text-white tabular-nums px-1';
-      }
-      const favCont = document.getElementById('exam-fav-timers');
-      if (favCont) {
-        favCont.innerHTML = (appSettings.examFavorites || [30, 60, 120]).map(mins => `
-          <button type="button" onclick="setExamTimerMinutes(${mins})"
-            class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-300 cursor-pointer">
-            ${mins}m
-          </button>
-        `).join('');
-      }
-    }
-
-    function setExamTimerMinutes(mins) {
-      playSoundEffect('click');
-      pauseExamTimer();
-      const clamped = Math.max(1, Math.min(180, Number(mins) || 45));
-      examTimerSeconds = clamped * 60;
-      examTimerEndTime = null;
-      renderExamTimerUI();
-    }
-
-    function syncExamTimerTick() {
-      if (!examTimerRunning || !examTimerEndTime) return;
-      const remaining = Math.max(0, Math.ceil((examTimerEndTime - Date.now()) / 1000));
-      examTimerSeconds = remaining;
-      renderExamTimerUI();
-      if (remaining <= 0) {
-        pauseExamTimer();
-        playSoundEffect('classroom_bell');
-        showToast('⏰ Tiempo de parcial finalizado.');
-      }
-    }
-
-    function toggleExamTimer() {
-      playSoundEffect('click');
-      if (examTimerRunning) {
-        syncExamTimerTick();
-        pauseExamTimer();
-      } else {
-        examTimerRunning = true;
-        examTimerEndTime = Date.now() + (examTimerSeconds * 1000);
-        document.getElementById('exam-timer-toggle-btn').textContent = '⏸ Pausar';
-        examTimerInterval = setInterval(syncExamTimerTick, 500);
-      }
-    }
-
-    function pauseExamTimer() {
-      examTimerRunning = false;
-      examTimerEndTime = null;
-      clearInterval(examTimerInterval);
-      const btn = document.getElementById('exam-timer-toggle-btn');
-      if (btn) btn.textContent = '▶ Iniciar';
-    }
-
-    function resetExamTimer() {
-      const defaultMins = (appSettings.examFavorites && appSettings.examFavorites[0]) || 45;
-      setExamTimerMinutes(defaultMins);
-    }
-
-    function parseExamQuestions(rawPrompt, rawSolution, structuredSteps = null) {
-      if (Array.isArray(structuredSteps) && structuredSteps.length > 0) {
-        return structuredSteps.map(s => ({
-          prompt: s.prompt || '',
-          solution: s.solution || 'Sin pauta oficial aún. Usá "📋 Prompt Solución JSON" para generarla con Gemini.',
-          type: s.type || 'development',
-          options: Array.isArray(s.options) ? s.options : [],
-          correctIndex: typeof s.correctIndex === 'number' ? s.correctIndex : null
-        }));
-      }
-
-      const text = String(rawPrompt || '').trim();
-      const solText = String(rawSolution || '').trim();
-      if (!text) return [{ prompt: 'Sin consigna cargada.', solution: solText || 'Sin pauta.', type: 'development', options: [] }];
-
-      const startMatch = text.search(/(?:^|\n)\s*(?:#{1,3}\s*)?(?:Pregunta|Ejercicio|Punto|Problema)\s*1\b/i);
-      const body = startMatch >= 0 ? text.slice(startMatch).trim() : text;
-
-      const splitRegex = /(?=(?:^|\n)\s*(?:#{1,3}\s*)?(?:Pregunta|Ejercicio|Punto|Problema)\s*\d+\b)/i;
-      const chunks = body.split(splitRegex).map(c => c.trim()).filter(Boolean);
-
-      const solSplitRegex = /(?=(?:^|\n)\s*(?:#{1,3}\s*)?(?:Pregunta|Ejercicio|Punto|Problema)\s*\d+\b)/i;
-      const solChunks = solText.split(solSplitRegex).map(c => c.trim()).filter(Boolean);
-
-      return chunks.map((chunk, idx) => {
-        const lower = chunk.toLowerCase();
-        let type = 'development';
-        if (/(^|\n)\s*[a-d][\)\.]\s+/i.test(chunk)) type = 'mc';
-        else if (/(registre|asiento|libro diario|contabilice)/i.test(lower)) type = 'journal';
-        else if (/(determine el importe|calcule|importe de|monto)/i.test(lower)) type = 'numeric';
-
-        const matchedSol = solChunks[idx] || (solChunks.length === 1 ? solChunks[0] : 'Sin pauta específica para este punto.');
-        return { prompt: chunk, solution: matchedSol, type, options: [] };
-      });
-    }
+    let examTimerEndTs = null;
+    let examTimerInterval = null;
+    let examPasteTarget = 'exam';
 
     function initExamsView() {
       if (!courseState) return;
-      renderExamTimerUI();
+      const exams = courseState.exams || [];
       const sel = document.getElementById('exam-selector');
       const delBtn = document.getElementById('btn-delete-exam');
-      const exams = courseState.exams || [];
-      if (!sel) return;
 
-      if (exams.length === 0) {
+      if (!exams.length) {
+        selectedExamId = null;
+        if (sel) sel.innerHTML = '<option value="">Sin parciales cargados — Agregá uno arriba</option>';
         if (delBtn) delBtn.classList.add('hidden');
-        sel.innerHTML = '<option value="">Sin parciales cargados aún</option>';
-        document.getElementById('exam-step-prompt').innerHTML = '<p class="text-slate-400">Hacé clic en <strong>+ Agregar Parcial Pasado</strong> para subir el PDF de una revisión o examen.</p>';
-        document.getElementById('exam-step-solution-content').innerHTML = '';
+        document.getElementById('exam-step-counter').textContent = 'Sin parciales cargados';
+        document.getElementById('exam-step-prompt').innerHTML = '<p class="text-xs sm:text-sm text-slate-400">Hacé clic en <strong>+ Agregar Parcial Pasado</strong> para subir el PDF de un parcial, convertirlo a Markdown y estructurarlo pregunta por pregunta (1×1).</p>';
+        document.getElementById('exam-step-mc').classList.add('hidden');
+        document.getElementById('exam-step-numeric').classList.add('hidden');
+        document.getElementById('exam-step-journal').classList.add('hidden');
         return;
       }
 
-      if (delBtn) delBtn.classList.remove('hidden');
-      sel.innerHTML = exams.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.title)}</option>`).join('');
       if (!selectedExamId || !exams.some(e => e.id === selectedExamId)) {
         selectedExamId = exams[0].id;
+        currentExamStepIdx = 0;
       }
-      sel.value = selectedExamId;
-      selectExam(selectedExamId);
+
+      if (sel) {
+        sel.innerHTML = exams.map(e => `<option value="${escapeHtml(e.id)}" ${e.id === selectedExamId ? 'selected' : ''}>${escapeHtml(e.title || 'Parcial')}</option>`).join('');
+      }
+      if (delBtn) delBtn.classList.remove('hidden');
+
+      renderExamTimerUI();
+      renderSelectedExam();
+    }
+
+    function selectExam(id) {
+      selectedExamId = id;
+      currentExamStepIdx = 0;
+      renderSelectedExam();
     }
 
     function deleteSelectedExam() {
-      if (!selectedExamId) return;
+      if (!courseState || !selectedExamId) return;
       courseState.exams = (courseState.exams || []).filter(e => e.id !== selectedExamId);
       selectedExamId = null;
       saveAllCourses();
@@ -2635,252 +2723,238 @@ ${text}`;
       showToast('Parcial eliminado.');
     }
 
-    function selectExam(id) {
-      selectedExamId = id;
-      const ex = (courseState.exams || []).find(e => e.id === id);
-      if (!ex) return;
-
-      examSteps = parseExamQuestions(ex.prompt, ex.solution, ex.structuredSteps || null);
-      examStepIdx = 0;
-      examStepAnswers = ex.stepAnswers || {};
-
-      document.getElementById('exam-full-prompt').innerHTML = renderAcademicSyntax(ex.prompt);
-      document.getElementById('exam-full-solution').innerHTML = renderAcademicSyntax(ex.solution);
-      document.getElementById('exam-user-attempt').value = ex.userAttempt || '';
-      document.getElementById('exam-trap-note').value = ex.trapNote || '';
-
-      setExamViewMode('interactive');
-      renderCurrentExamStep();
+    function getSelectedExam() {
+      return (courseState?.exams || []).find(e => e.id === selectedExamId) || null;
     }
 
-    function syncExamStepSolutionLayout() {
-      const leftCol = document.getElementById('exam-step-left-col');
-      const solBox = document.getElementById('exam-step-solution-box');
-      if (!leftCol || !solBox) return;
+    function parseExamQuestionsFromMarkdown(promptMd, solutionMd = '') {
+      const blocks = String(promptMd || '')
+        .split(/\n(?=(?:#{1,3}\s*(?:Pregunta|Ejercicio|Punto|Parte|Se\s+pide)\b|\d+[\)\.\-]\s+))/i)
+        .map(b => b.trim())
+        .filter(Boolean);
 
-      if (examShowSolutionAlongside) {
-        leftCol.className = 'lg:col-span-7 space-y-4';
-        solBox.classList.remove('hidden');
-      } else {
-        leftCol.className = 'lg:col-span-12 space-y-4';
-        solBox.classList.add('hidden');
-      }
-    }
+      const solBlocks = String(solutionMd || '')
+        .split(/\n(?=(?:#{1,3}\s*(?:Pregunta|Ejercicio|Punto|Parte|Soluci[óo]n)\b|\d+[\)\.\-]\s+))/i)
+        .map(b => b.trim())
+        .filter(Boolean);
 
-    function setExamViewMode(mode) {
-      const intCont = document.getElementById('exam-interactive-container');
-      const sbsCont = document.getElementById('exam-sidebyside-container');
-      const btnInt = document.getElementById('btn-mode-interactive');
-      const btnSbs = document.getElementById('btn-mode-sidebyside');
-
-      if (mode === 'interactive') {
-        intCont.classList.remove('hidden');
-        sbsCont.classList.add('hidden');
-        btnInt.className = 'px-3 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-bold transition cursor-pointer';
-        btnSbs.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white text-xs font-semibold transition cursor-pointer';
-      } else {
-        intCont.classList.add('hidden');
-        sbsCont.classList.remove('hidden');
-        btnSbs.className = 'px-3 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-bold transition cursor-pointer';
-        btnInt.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white text-xs font-semibold transition cursor-pointer';
-      }
-    }
-
-    function renderCurrentExamStep() {
-      if (!examSteps.length) return;
-      const step = examSteps[examStepIdx];
-      const savedAns = examStepAnswers[examStepIdx] || {};
-      const answeredCount = Object.values(examStepAnswers).filter(a => a && (a.notes || a.numeric || a.mcIndex !== undefined || (a.journalRows && a.journalRows.length))).length;
-
-      document.getElementById('exam-step-counter').textContent = `Ejercicio ${examStepIdx + 1} de ${examSteps.length}`;
-      const typeLabels = { mc: 'Múltiple Opción', journal: 'Asientos / Ajustes', numeric: 'Cálculo Numérico', development: 'Desarrollo' };
-      document.getElementById('exam-step-type-badge').textContent = typeLabels[step.type] || 'Desarrollo';
-      document.getElementById('exam-step-score').textContent = `Respondidos: ${answeredCount}/${examSteps.length}`;
-
-      const pct = Math.round(((examStepIdx + 1) / examSteps.length) * 100);
-      document.getElementById('exam-step-progress-bar').style.width = `${pct}%`;
-
-      document.getElementById('exam-step-prompt').innerHTML = renderAcademicSyntax(step.prompt);
-      document.getElementById('exam-step-solution-content').innerHTML = renderAcademicSyntax(step.solution);
-      const aiHintBox = document.getElementById('exam-step-ai-hint');
-      if (aiHintBox) {
-        aiHintBox.classList.add('hidden');
-        aiHintBox.innerHTML = '';
-      }
-      syncExamStepSolutionLayout();
-
-      document.getElementById('exam-step-numeric').classList.toggle('hidden', step.type !== 'numeric');
-      document.getElementById('exam-step-numeric-input').value = savedAns.numeric || '';
-      document.getElementById('exam-step-journal').classList.toggle('hidden', step.type !== 'journal');
-
-      const mcWrap = document.getElementById('exam-step-mc');
-      if (step.type === 'mc' && Array.isArray(step.options) && step.options.length > 0) {
-        mcWrap.classList.remove('hidden');
-        mcWrap.innerHTML = step.options.map((opt, idx) => {
-          const isChosen = savedAns.mcIndex === idx;
-          return `
-            <button type="button" onclick="selectExamStepMcOption(${idx})"
-              class="exam-mc-btn w-full text-left p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border ${isChosen ? 'border-purple-500 bg-purple-500/15' : 'border-slate-800'} text-xs sm:text-sm text-slate-200 flex items-center gap-3 cursor-pointer">
-              <span class="w-6 h-6 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center font-mono text-xs font-bold text-purple-300">${String.fromCharCode(65 + idx)}</span>
-              <span>${escapeHtml(opt)}</span>
-            </button>
-          `;
-        }).join('');
-      } else {
-        mcWrap.classList.add('hidden');
-      }
-
-      if (step.type === 'journal') {
-        const tbody = document.getElementById('exam-journal-body');
-        if (tbody) {
-          tbody.innerHTML = '';
-          const rows = Array.isArray(savedAns.journalRows) && savedAns.journalRows.length ? savedAns.journalRows : [{}, {}];
-          rows.forEach(r => addExamJournalRow(r));
-        }
-      }
-
-      document.getElementById('exam-step-notes').value = typeof savedAns === 'string' ? savedAns : (savedAns.notes || '');
-      document.getElementById('btn-exam-prev').disabled = examStepIdx === 0;
-      document.getElementById('btn-exam-next').textContent = examStepIdx + 1 < examSteps.length ? 'Siguiente →' : 'Finalizar Revisión ✓';
-    }
-
-    function addExamJournalRow(prefill = {}) {
-      const tbody = document.getElementById('exam-journal-body');
-      if (!tbody) return;
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td class="p-2"><input type="text" oninput="saveCurrentExamStepAnswer()" value="${escapeHtml(prefill.date || '')}" placeholder="30/11" class="ej-date w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-slate-200" /></td>
-        <td class="p-2"><input type="text" oninput="saveCurrentExamStepAnswer()" value="${escapeHtml(prefill.account || '')}" list="accounts-datalist" placeholder="Cuenta..." class="ej-acc w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-white" /></td>
-        <td class="p-2"><input type="number" oninput="saveCurrentExamStepAnswer()" value="${prefill.debe || ''}" placeholder="0" class="ej-debe w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-right text-emerald-300" /></td>
-        <td class="p-2"><input type="number" oninput="saveCurrentExamStepAnswer()" value="${prefill.haber || ''}" placeholder="0" class="ej-haber w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-right text-amber-300" /></td>
-        <td class="p-2 text-center"><button type="button" onclick="this.closest('tr').remove(); saveCurrentExamStepAnswer();" class="text-slate-500 hover:text-rose-400 text-xs">✕</button></td>
-      `;
-      tbody.appendChild(tr);
-    }
-
-    function saveCurrentExamStepAnswer(extra = {}) {
-      const prev = typeof examStepAnswers[examStepIdx] === 'object' && examStepAnswers[examStepIdx] !== null
-        ? examStepAnswers[examStepIdx]
-        : { notes: typeof examStepAnswers[examStepIdx] === 'string' ? examStepAnswers[examStepIdx] : '' };
-
-      const journalRows = [];
-      document.querySelectorAll('#exam-journal-body tr').forEach(tr => {
-        const date = tr.querySelector('.ej-date')?.value || '';
-        const account = tr.querySelector('.ej-acc')?.value || '';
-        const debe = tr.querySelector('.ej-debe')?.value || '';
-        const haber = tr.querySelector('.ej-haber')?.value || '';
-        if (date || account || debe || haber) journalRows.push({ date, account, debe, haber });
+      const sourceBlocks = blocks.length ? blocks : [String(promptMd || '').trim()];
+      return sourceBlocks.map((txt, idx) => {
+        const isJournal = /asiento|libro diario|debe|haber|ajuste|registr/i.test(txt);
+        return {
+          prompt: txt,
+          type: isJournal ? 'journal' : 'development',
+          solution: solBlocks[idx] || (idx === 0 && solutionMd ? solutionMd : 'Sin pauta cargada para este punto todavía.')
+        };
       });
+    }
 
-      examStepAnswers[examStepIdx] = {
-        ...prev,
-        ...extra,
-        notes: document.getElementById('exam-step-notes')?.value || '',
-        numeric: document.getElementById('exam-step-numeric-input')?.value || '',
-        journalRows
-      };
+    function toggleAddExamForm() {
+      document.getElementById('add-exam-form').classList.toggle('hidden');
+    }
 
-      const ex = (courseState.exams || []).find(e => e.id === selectedExamId);
-      if (ex) {
-        ex.stepAnswers = examStepAnswers;
-        saveAllCourses();
+    async function handleExamFileUpload(event, target) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const st = document.getElementById('exam-upload-status');
+      st.classList.remove('hidden');
+      st.textContent = `Extrayendo y estructurando ${file.name} en Markdown...`;
+
+      let raw = '';
+      if (file.name.toLowerCase().endsWith('.pdf')) {
+        raw = await extractCleanTextFromPDF(file);
+      } else {
+        raw = await file.text();
       }
-    }
-
-    function toggleExamStepSolution() {
-      playSoundEffect('click');
-      examShowSolutionAlongside = !examShowSolutionAlongside;
-      syncExamStepSolutionLayout();
-    }
-
-    async function askGeminiHintForExamStep() {
-      const step = examSteps[examStepIdx];
-      const box = document.getElementById('exam-step-ai-hint');
-      if (!step || !box) return;
-      playSoundEffect('click');
-      box.classList.remove('hidden');
-      box.innerHTML = '<span class="font-mono text-amber-300">✨ Consultando criterio de resolución para este punto...</span>';
-
-      const userDraft = document.getElementById('exam-step-notes')?.value?.trim() || '';
-      try {
-        const reply = await callGeminiAPI({
-          onStatus: msg => { box.innerHTML = `<span class="font-mono text-amber-300">${escapeHtml(msg)}</span>`; },
-          systemPrompt: `Sos docente de ${courseState.name} (${activeCourse} - FCEA UdelaR). El estudiante está resolviendo un parcial y pidió una pista conceptual para destrabarse. Dale en 3 o 4 viñetas cortas: qué norma/criterio aplicar, qué fechas o impuestos cuidar y qué cuentas intervienen, SIN darle el resultado numérico final resuelto.`,
-          userPrompt: `Consigna del parcial:\n${step.prompt}\n\nBorrador actual del estudiante:\n${userDraft || '(Aún no escribió borrador)'}`
-        });
-        box.innerHTML = `<strong class="block text-amber-300 font-mono text-xs uppercase tracking-wider mb-1">✨ Orientación de Cátedra:</strong>` + renderAcademicSyntax(reply);
-        playSoundEffect('success');
-      } catch (e) {
-        if (e.message !== 'NO_API_KEY') {
-          box.textContent = `No se pudo obtener pista en este momento: ${e.message}`;
+      const md = transformTextToCleanMarkdown(raw);
+      if (target === 'prompt') {
+        document.getElementById('new-exam-prompt').value = md;
+        const titleInp = document.getElementById('new-exam-title');
+        if (titleInp && !titleInp.value.trim()) {
+          titleInp.value = file.name.replace(/\.[^.]+$/, '').replace(/_/g, ' ');
         }
+      } else {
+        document.getElementById('new-exam-solution').value = md;
       }
-    }
-
-    function selectExamStepMcOption(idx) {
-      playSoundEffect('click');
-      saveCurrentExamStepAnswer({ mcIndex: idx });
-      document.querySelectorAll('.exam-mc-btn').forEach((btn, i) => {
-        btn.classList.toggle('border-purple-500', i === idx);
-        btn.classList.toggle('bg-purple-500/15', i === idx);
-        btn.classList.toggle('border-slate-800', i !== idx);
-      });
-      const step = examSteps[examStepIdx];
-      if (typeof step.correctIndex === 'number') {
-        if (idx === step.correctIndex) {
-          playSoundEffect('success');
-          showToast('✓ ¡Opción correcta según pauta oficial!');
-        } else {
-          playSoundEffect('error');
-          showToast('✗ Opción incorrecta. Abrí la pauta oficial para ver el cálculo.');
-        }
-      }
-    }
-
-    function editCurrentExamStepSolution() {
-      const ex = (courseState.exams || []).find(e => e.id === selectedExamId);
-      const step = examSteps[examStepIdx];
-      if (!ex || !step) return;
-      const box = document.getElementById('exam-step-solution-content');
-      box.innerHTML = `
-        <textarea id="edit-step-sol-ta" rows="6" class="w-full bg-slate-950 border border-emerald-500/40 rounded-xl p-2.5 text-xs text-white">${escapeHtml(step.solution)}</textarea>
-        <button type="button" onclick="saveEditedExamStepSolution()" class="mt-2 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold cursor-pointer">Guardar corrección</button>
-      `;
-    }
-
-    function saveEditedExamStepSolution() {
-      const ex = (courseState.exams || []).find(e => e.id === selectedExamId);
-      const step = examSteps[examStepIdx];
-      const ta = document.getElementById('edit-step-sol-ta');
-      if (!ex || !step || !ta) return;
-      step.solution = ta.value.trim();
-      if (Array.isArray(ex.structuredSteps) && ex.structuredSteps[examStepIdx]) {
-        ex.structuredSteps[examStepIdx].solution = step.solution;
-      }
-      saveAllCourses();
-      document.getElementById('exam-step-solution-content').innerHTML = renderAcademicSyntax(step.solution);
+      st.textContent = `✓ ${file.name} convertido a Markdown limpio.`;
       playSoundEffect('success');
-      showToast('Pauta de esta pregunta actualizada.');
+    }
+
+    function copyExamPromptForAI() {
+      const md = document.getElementById('new-exam-prompt')?.value.trim();
+      if (!md) {
+        showToast('Primero subí o pegá la letra del parcial en Markdown.');
+        return;
+      }
+      const title = document.getElementById('new-exam-title')?.value.trim() || 'Parcial FCEA';
+      const prompt = [
+        `Actuá como docente titular de ${courseState.name} (${activeCourse} - FCEA UdelaR). Convertí la siguiente letra de parcial en Markdown a un JSON válido (sin texto fuera del JSON) separado pregunta por pregunta (1x1) con esta estructura exacta:`,
+        '{',
+        `  "title": "${title}",`,
+        '  "pattern": "Temas principales evaluados",',
+        '  "steps": [',
+        '    {',
+        '      "prompt": "Consigna completa y clara de esta pregunta",',
+        '      "type": "journal",',
+        '      "options": [],',
+        '      "correctIndex": 0,',
+        '      "solution": "Resolución paso a paso y asientos si corresponde"',
+        '    }',
+        '  ]',
+        '}',
+        'Usá "type": "journal" si pide asientos/ajustes, "mc" si es múltiple opción (completando "options" y "correctIndex"), o "numeric" si pide un cálculo puntual.',
+        '',
+        'LETRA DEL PARCIAL (MARKDOWN):',
+        md
+      ].join('\n');
+      copyToClipboardSafe(prompt);
+      playSoundEffect('success');
+      showToast('✓ Prompt de Parcial 1×1 copiado. Pegalo en Gemini Web.');
+    }
+
+    function copyExamSolutionPromptForAI() {
+      const letterMd = document.getElementById('new-exam-prompt')?.value.trim() || '';
+      const solMd = document.getElementById('new-exam-solution')?.value.trim() || '';
+      if (!letterMd && !solMd) {
+        showToast('Subí o pegá primero la letra o la solución del parcial.');
+        return;
+      }
+      const prompt = [
+        `Actuá como docente de ${courseState.name} (${activeCourse} - FCEA UdelaR). Devolveme ÚNICAMENTE un JSON válido con la resolución oficial paso a paso, cálculos auxiliares y asientos Debe/Haber correspondientes a cada pregunta:`,
+        '{',
+        '  "solutions": [',
+        '    { "stepIndex": 1, "solution": "Cálculos detallados, criterio normativo y asientos Debe/Haber", "correctIndex": 0 }',
+        '  ]',
+        '}',
+        '',
+        letterMd ? `LETRA:\n${letterMd}\n` : '',
+        solMd ? `PAUTA / TEXTO DE SOLUCIÓN:\n${solMd}` : ''
+      ].join('\n');
+      copyToClipboardSafe(prompt);
+      playSoundEffect('success');
+      showToast('✓ Prompt de Solución JSON copiado para Gemini.');
+    }
+
+    function openExamJsonPasteBox(target) {
+      examPasteTarget = target;
+      const panel = document.getElementById('exam-json-paste-panel');
+      const lbl = document.getElementById('exam-json-paste-label');
+      lbl.textContent = target === 'solution'
+        ? 'Pegá aquí el JSON de Soluciones devuelto por Gemini:'
+        : 'Pegá aquí el JSON del Parcial 1×1 devuelto por Gemini:';
+      panel.classList.remove('hidden');
+    }
+
+    function openInlineSolutionJsonPaste() {
+      toggleAddExamForm();
+      openExamJsonPasteBox('solution');
+    }
+
+    function applyPastedExamOrSolutionJson() {
+      const raw = document.getElementById('exam-json-paste-textarea')?.value.trim();
+      if (!raw) return;
+      try {
+        const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+        const data = JSON.parse(cleaned);
+
+        if (examPasteTarget === 'solution' || Array.isArray(data.solutions)) {
+          const exam = getSelectedExam();
+          if (!exam) {
+            showToast('Seleccioná o guardá primero un parcial para acoplarle las soluciones.');
+            return;
+          }
+          (data.solutions || []).forEach((s, idx) => {
+            const targetIdx = typeof s.stepIndex === 'number' ? s.stepIndex - 1 : idx;
+            if (exam.steps && exam.steps[targetIdx]) {
+              exam.steps[targetIdx].solution = s.solution || '';
+              if (typeof s.correctIndex === 'number') exam.steps[targetIdx].correctIndex = s.correctIndex;
+            }
+          });
+          saveAllCourses();
+          document.getElementById('exam-json-paste-panel').classList.add('hidden');
+          document.getElementById('exam-json-paste-textarea').value = '';
+          renderSelectedExam();
+          playSoundEffect('success');
+          showToast('✓ Soluciones acopladas 1×1 al parcial.');
+          return;
+        }
+
+        const steps = Array.isArray(data.steps) ? data.steps : [];
+        if (!steps.length) {
+          showToast('El JSON no contiene preguntas en "steps".');
+          return;
+        }
+        const newExam = {
+          id: 'xm-' + Date.now(),
+          title: data.title || document.getElementById('new-exam-title')?.value.trim() || 'Parcial Importado',
+          pattern: data.pattern || document.getElementById('new-exam-pattern')?.value.trim() || '',
+          steps,
+          userAnswers: {},
+          reviewedSteps: {}
+        };
+        courseState.exams.unshift(newExam);
+        selectedExamId = newExam.id;
+        currentExamStepIdx = 0;
+        saveAllCourses();
+        document.getElementById('exam-json-paste-panel').classList.add('hidden');
+        document.getElementById('exam-json-paste-textarea').value = '';
+        document.getElementById('add-exam-form').classList.add('hidden');
+        initExamsView();
+        renderSubjectHub();
+        playSoundEffect('fanfare');
+        showToast(`✓ Parcial cargado con ${steps.length} pregunta(s) en modo 1×1.`);
+      } catch (e) {
+        showToast('JSON inválido. Verificá que hayas copiado el bloque completo.');
+      }
+    }
+
+    function saveNewExam() {
+      const title = document.getElementById('new-exam-title')?.value.trim() || `Parcial ${new Date().toLocaleDateString('es-UY')}`;
+      const pattern = document.getElementById('new-exam-pattern')?.value.trim() || '';
+      const promptMd = document.getElementById('new-exam-prompt')?.value.trim();
+      const solutionMd = document.getElementById('new-exam-solution')?.value.trim() || '';
+      if (!promptMd) {
+        showToast('Ingresá o subí la letra del parcial antes de guardar.');
+        return;
+      }
+      const steps = parseExamQuestionsFromMarkdown(promptMd, solutionMd);
+      const newExam = {
+        id: 'xm-' + Date.now(),
+        title,
+        pattern,
+        fullPrompt: promptMd,
+        fullSolution: solutionMd,
+        steps,
+        userAnswers: {},
+        reviewedSteps: {}
+      };
+      courseState.exams.unshift(newExam);
+      selectedExamId = newExam.id;
+      currentExamStepIdx = 0;
+      saveAllCourses();
+      document.getElementById('add-exam-form').classList.add('hidden');
+      initExamsView();
+      renderSubjectHub();
+      playSoundEffect('success');
+      showToast(`✓ Parcial guardado con ${steps.length} bloque(s) 1×1.`);
     }
 
     async function parseAndSaveExamWithGemini() {
-      const title = document.getElementById('new-exam-title').value.trim() || `Parcial ${new Date().toLocaleDateString('es-UY')}`;
-      const pattern = document.getElementById('new-exam-pattern').value.trim();
-      const rawPrompt = document.getElementById('new-exam-prompt').value.trim();
-      const rawSolution = document.getElementById('new-exam-solution').value.trim();
-
-      if (!rawPrompt) {
+      const promptMd = document.getElementById('new-exam-prompt')?.value.trim();
+      const solutionMd = document.getElementById('new-exam-solution')?.value.trim() || '';
+      if (!promptMd) {
         showToast('Subí o pegá primero la letra del parcial.');
         return;
       }
-
       const st = document.getElementById('exam-upload-status');
       st.classList.remove('hidden');
-      st.textContent = '✨ Gemini está separando cada pregunta, reconstruyendo el texto y emparejando la resolución oficial...';
+      st.textContent = '✨ Estructurando parcial pregunta por pregunta con Gemini...';
 
       const schema = {
         type: 'OBJECT',
         properties: {
+          title: { type: 'STRING' },
+          pattern: { type: 'STRING' },
           steps: {
             type: 'ARRAY',
             items: {
@@ -2891,426 +2965,355 @@ ${text}`;
                 options: { type: 'ARRAY', items: { type: 'STRING' } },
                 correctIndex: { type: 'INTEGER' },
                 solution: { type: 'STRING' }
-              }
+              },
+              required: ['prompt', 'type', 'solution']
             }
           }
-        }
+        },
+        required: ['title', 'steps']
       };
 
       try {
-        const result = await callGeminiAPI({
-          onStatus: msg => { st.textContent = msg; },
-          systemPrompt: `Sos docente de ${courseState.name} (${activeCourse} - FCEA UdelaR). Procesá el texto extraído de un parcial y su solución. Ignorá carátulas institucionales. Separá estrictamente Pregunta 1, Pregunta 2, etc. Reconstruí saltos de línea cortados del PDF para que cada enunciado se lea fluido y claro. En "type" usá "mc" (si tiene opciones a, b, c, d), "journal" (si pide asientos/registraciones), "numeric" (si pide calcular un importe) o "development". Emparejá cada pregunta con su resolución completa paso a paso (si no se adjuntó solución, resolvela con rigor académico FCEA).`,
-          userPrompt: `LETRA DEL PARCIAL:\n${rawPrompt.slice(0, 14000)}\n\nSOLUCIÓN OFICIAL ADJUNTA:\n${(rawSolution || 'No se adjuntó solución; resolvé cada pregunta paso a paso.').slice(0, 14000)}`,
+        const res = await callGeminiAPI({
+          systemPrompt: `Sos docente de ${courseState.name} (${activeCourse}). Estructurá la letra y solución del parcial en pasos individuales 1x1.`,
+          userPrompt: `LETRA:\n${promptMd}\n\nSOLUCIÓN:\n${solutionMd}`,
           jsonSchema: schema
         });
-
-        const steps = result.steps || [];
-        if (!steps.length) throw new Error('No se pudieron extraer preguntas.');
-
-        const fullFormattedSolution = steps.map(s => s.solution).join('\n\n');
-        const newObj = {
-          id: 'exam-' + Date.now(),
-          title,
-          pattern,
-          prompt: rawPrompt,
-          solution: fullFormattedSolution,
-          structuredSteps: steps,
-          userAttempt: '',
-          trapNote: ''
+        const newExam = {
+          id: 'xm-' + Date.now(),
+          title: document.getElementById('new-exam-title')?.value.trim() || res.title || 'Parcial IA',
+          pattern: res.pattern || '',
+          fullPrompt: promptMd,
+          fullSolution: solutionMd,
+          steps: res.steps || [],
+          userAnswers: {},
+          reviewedSteps: {}
         };
-
-        courseState.exams.unshift(newObj);
+        courseState.exams.unshift(newExam);
+        selectedExamId = newExam.id;
+        currentExamStepIdx = 0;
         saveAllCourses();
-        st.classList.add('hidden');
-        toggleAddExamForm();
-        selectedExamId = newObj.id;
+        document.getElementById('add-exam-form').classList.add('hidden');
         initExamsView();
-        examShowSolutionAlongside = true;
-        syncExamStepSolutionLayout();
+        renderSubjectHub();
         playSoundEffect('fanfare');
-        showToast(`✨ ¡Parcial procesado con ${steps.length} pregunta(s) y pauta emparejada!`);
+        showToast(`✨ Parcial procesado con ${newExam.steps.length} preguntas.`);
       } catch (e) {
-        if (e.message !== 'NO_API_KEY') {
-          st.innerHTML = `⚠️ Alta demanda temporal en la API gratuita. Podés guardarlo ahora con <strong>✓ Guardar sin IA (Local)</strong> o usar <strong>📋 Copiar Prompt Manual</strong>.`;
-        }
+        if (e.message !== 'NO_API_KEY') st.textContent = `Error: ${e.message}`;
       }
     }
 
-    function nextExamStep() {
-      playSoundEffect('click');
-      if (examStepIdx + 1 < examSteps.length) {
-        examStepIdx++;
-        renderCurrentExamStep();
+    function setExamViewMode(mode) {
+      examViewMode = mode;
+      const interBtn = document.getElementById('btn-mode-interactive');
+      const sideBtn = document.getElementById('btn-mode-sidebyside');
+      const interCont = document.getElementById('exam-interactive-container');
+      const sideCont = document.getElementById('exam-sidebyside-container');
+
+      if (mode === 'interactive') {
+        interBtn.className = 'px-3 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-bold transition cursor-pointer';
+        sideBtn.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white text-xs font-semibold transition cursor-pointer';
+        interCont.classList.remove('hidden');
+        sideCont.classList.add('hidden');
       } else {
-        showToast('✓ Recorriste todas las preguntas del parcial.');
+        sideBtn.className = 'px-3 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-bold transition cursor-pointer';
+        interBtn.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white text-xs font-semibold transition cursor-pointer';
+        sideCont.classList.remove('hidden');
+        interCont.classList.add('hidden');
       }
+      renderSelectedExam();
     }
 
-    function prevExamStep() {
+    function renderSelectedExam() {
+      const exam = getSelectedExam();
+      if (!exam) return;
+      const steps = exam.steps || [];
+      if (!steps.length) return;
+      if (currentExamStepIdx >= steps.length) currentExamStepIdx = 0;
+
+      const step = steps[currentExamStepIdx];
+      exam.userAnswers = exam.userAnswers || {};
+      exam.reviewedSteps = exam.reviewedSteps || {};
+      const ans = exam.userAnswers[currentExamStepIdx] || {};
+
+      document.getElementById('exam-step-counter').textContent = `Pregunta ${currentExamStepIdx + 1} de ${steps.length}`;
+      const typeLabels = { journal: 'Asiento Contable', mc: 'Múltiple Opción', numeric: 'Cálculo Numérico', development: 'Desarrollo / Caso' };
+      document.getElementById('exam-step-type-badge').textContent = typeLabels[step.type] || 'Desarrollo';
+
+      const revCount = Object.keys(exam.reviewedSteps).length;
+      document.getElementById('exam-step-score').textContent = `Revisados: ${revCount}/${steps.length}`;
+      document.getElementById('exam-step-progress-bar').style.width = `${Math.round(((currentExamStepIdx + 1) / steps.length) * 100)}%`;
+
+      document.getElementById('exam-step-prompt').innerHTML = renderAcademicSyntax(step.prompt);
+
+      const mcWrap = document.getElementById('exam-step-mc');
+      const numWrap = document.getElementById('exam-step-numeric');
+      const jWrap = document.getElementById('exam-step-journal');
+      mcWrap.classList.add('hidden');
+      numWrap.classList.add('hidden');
+      jWrap.classList.add('hidden');
+
+      if (step.type === 'mc' && Array.isArray(step.options) && step.options.length) {
+        mcWrap.classList.remove('hidden');
+        mcWrap.innerHTML = step.options.map((opt, idx) => `
+          <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 cursor-pointer">
+            <input type="radio" name="exam-step-mc-radio" value="${idx}" ${ans.mcIndex === idx ? 'checked' : ''} onchange="saveCurrentExamStepAnswer()" class="accent-purple-500" />
+            <span class="text-xs sm:text-sm text-slate-200">${escapeHtml(opt)}</span>
+          </label>
+        `).join('');
+      } else if (step.type === 'numeric') {
+        numWrap.classList.remove('hidden');
+        document.getElementById('exam-step-numeric-input').value = ans.numeric || '';
+      } else if (step.type === 'journal') {
+        jWrap.classList.remove('hidden');
+        const tbody = document.getElementById('exam-journal-body');
+        tbody.innerHTML = '';
+        const rows = Array.isArray(ans.journalRows) && ans.journalRows.length ? ans.journalRows : [{ date: '', account: '', debe: '', haber: '' }, { date: '', account: '', debe: '', haber: '' }];
+        rows.forEach(r => addExamJournalRow(r));
+      }
+
+      document.getElementById('exam-step-notes').value = ans.notes || '';
+      document.getElementById('exam-step-solution-content').innerHTML = renderAcademicSyntax(step.solution || 'Sin pauta cargada.');
+      document.getElementById('exam-step-solution-box').classList.add('hidden');
+      document.getElementById('exam-step-left-col').className = 'lg:col-span-12 space-y-4';
+
+      document.getElementById('btn-exam-prev').disabled = currentExamStepIdx === 0;
+      document.getElementById('btn-exam-next').textContent = currentExamStepIdx + 1 < steps.length ? 'Siguiente →' : 'Finalizar Revisión ✓';
+
+      document.getElementById('exam-full-prompt').innerHTML = renderAcademicSyntax(exam.fullPrompt || steps.map((s, i) => `**${i + 1}.** ${s.prompt}`).join('\n\n'));
+      document.getElementById('exam-full-solution').innerHTML = renderAcademicSyntax(exam.fullSolution || steps.map((s, i) => `**Solución ${i + 1}.** ${s.solution}`).join('\n\n'));
+      document.getElementById('exam-user-attempt').value = exam.fullUserAttempt || '';
+      document.getElementById('exam-trap-note').value = exam.trapNote || '';
+    }
+
+    function addExamJournalRow(prefill = {}) {
+      const tbody = document.getElementById('exam-journal-body');
+      if (!tbody) return;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="p-2"><input type="text" value="${escapeHtml(prefill.date || '')}" oninput="saveCurrentExamStepAnswer()" placeholder="30/11" class="ej-date w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-slate-200" /></td>
+        <td class="p-2"><input type="text" list="accounts-datalist" value="${escapeHtml(prefill.account || '')}" oninput="saveCurrentExamStepAnswer()" placeholder="Cuenta..." class="ej-acc w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-white" /></td>
+        <td class="p-2"><input type="number" value="${escapeHtml(prefill.debe || '')}" oninput="saveCurrentExamStepAnswer()" placeholder="0" class="ej-debe w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-right text-emerald-300" /></td>
+        <td class="p-2"><input type="number" value="${escapeHtml(prefill.haber || '')}" oninput="saveCurrentExamStepAnswer()" placeholder="0" class="ej-haber w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-right text-amber-300" /></td>
+        <td class="p-2 text-center"><button type="button" onclick="this.closest('tr').remove(); saveCurrentExamStepAnswer();" class="text-slate-500 hover:text-rose-400 text-xs">✕</button></td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    function saveCurrentExamStepAnswer() {
+      const exam = getSelectedExam();
+      if (!exam) return;
+      exam.userAnswers = exam.userAnswers || {};
+      const mcChecked = document.querySelector('input[name="exam-step-mc-radio"]:checked');
+      const journalRows = [];
+      document.querySelectorAll('#exam-journal-body tr').forEach(tr => {
+        journalRows.push({
+          date: tr.querySelector('.ej-date')?.value || '',
+          account: tr.querySelector('.ej-acc')?.value || '',
+          debe: tr.querySelector('.ej-debe')?.value || '',
+          haber: tr.querySelector('.ej-haber')?.value || ''
+        });
+      });
+      exam.userAnswers[currentExamStepIdx] = {
+        mcIndex: mcChecked ? Number(mcChecked.value) : null,
+        numeric: document.getElementById('exam-step-numeric-input')?.value || '',
+        notes: document.getElementById('exam-step-notes')?.value || '',
+        journalRows
+      };
+      saveAllCourses();
+    }
+
+    function toggleExamStepSolution() {
       playSoundEffect('click');
-      if (examStepIdx > 0) {
-        examStepIdx--;
-        renderCurrentExamStep();
+      const box = document.getElementById('exam-step-solution-box');
+      const leftCol = document.getElementById('exam-step-left-col');
+      const isHidden = box.classList.toggle('hidden');
+      leftCol.className = isHidden ? 'lg:col-span-12 space-y-4' : 'lg:col-span-7 space-y-4';
+      const exam = getSelectedExam();
+      if (exam && !isHidden) {
+        exam.reviewedSteps = exam.reviewedSteps || {};
+        exam.reviewedSteps[currentExamStepIdx] = true;
+        saveAllCourses();
+        document.getElementById('exam-step-score').textContent = `Revisados: ${Object.keys(exam.reviewedSteps).length}/${(exam.steps || []).length}`;
       }
-    }
-
-    function toggleAddExamForm() {
-      playSoundEffect('click');
-      document.getElementById('add-exam-form').classList.toggle('hidden');
-    }
-
-    async function handleExamFileUpload(event, target) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const st = document.getElementById('exam-upload-status');
-      st.classList.remove('hidden');
-      st.textContent = `1️⃣ Convirtiendo ${file.name} a Markdown estructurado...`;
-
-      const rawText = file.name.toLowerCase().endsWith('.pdf')
-        ? await extractCleanTextFromPDF(file)
-        : await file.text();
-      const mdText = transformTextToCleanMarkdown(rawText);
-
-      if (target === 'prompt') {
-        document.getElementById('new-exam-prompt').value = mdText;
-        if (!document.getElementById('new-exam-title').value) {
-          document.getElementById('new-exam-title').value = file.name.replace(/\.[^.]+$/, '');
-        }
-        st.textContent = `✓ Letra convertida a Markdown (${mdText.length.toLocaleString()} caracteres). Ahora presioná "2️⃣ Prompt Parcial → JSON 1×1".`;
-      } else {
-        document.getElementById('new-exam-solution').value = mdText;
-        st.textContent = `✓ Solución convertida a Markdown. Podés usar "📋 Prompt Solución → JSON" o guardar.`;
-      }
-      playSoundEffect('success');
-    }
-
-    let examJsonPasteMode = 'exam';
-
-    function openExamJsonPasteBox(mode) {
-      examJsonPasteMode = mode;
-      const panel = document.getElementById('exam-json-paste-panel');
-      const lbl = document.getElementById('exam-json-paste-label');
-      const ta = document.getElementById('exam-json-paste-textarea');
-      if (!panel || !lbl || !ta) return;
-      panel.classList.remove('hidden');
-      ta.value = '';
-      if (mode === 'solution') {
-        lbl.textContent = 'Pegá aquí el JSON de SOLUCIONES devuelto por Gemini (se acoplará 1×1 a las preguntas):';
-        ta.placeholder = '{"solutions": [{"stepIndex": 1, "correctIndex": 0, "solution": "Cálculos auxiliares y asiento paso a paso..."}]}';
-      } else {
-        lbl.textContent = 'Pegá aquí el JSON del PARCIAL 1×1 devuelto por Gemini:';
-        ta.placeholder = '{"title": "1ra Revisión", "pattern": "Temas", "steps": [{"prompt": "...", "type": "journal", "options": [], "correctIndex": null, "solution": "..."}]}';
-      }
-    }
-
-    function copyExamPromptForAI() {
-      const promptText = document.getElementById('new-exam-prompt').value.trim();
-      if (!promptText) {
-        showToast('Primero subí el PDF de la letra (o pegá el Markdown).');
-        return;
-      }
-      const msg = [
-        `Actuá como docente titular de ${courseState.name} (${activeCourse} - FCEA UdelaR). Convertí este parcial en Markdown en un JSON válido (sin texto fuera del JSON) para estudiarlo pregunta por pregunta (1×1) con esta estructura exacta:`,
-        '{',
-        '  "title": "Nombre del parcial o revisión",',
-        '  "pattern": "Temas principales evaluados",',
-        '  "steps": [',
-        '    {',
-        '      "prompt": "Enunciado completo y limpio de la Pregunta 1 (conservando todos los datos numéricos y fechas)",',
-        '      "type": "journal",',
-        '      "options": [],',
-        '      "correctIndex": null,',
-        '      "solution": "Si hay solución adjunta o evidente, incluirla; si no, dejar \'Pendiente de pauta oficial\'"',
-        '    },',
-        '    {',
-        '      "prompt": "Enunciado de Pregunta 2 si es múltiple opción",',
-        '      "type": "mc",',
-        '      "options": ["Opción A", "Opción B", "Opción C", "Opción D"],',
-        '      "correctIndex": 0,',
-        '      "solution": "Justificación breve"',
-        '    }',
-        '  ]',
-        '}',
-        '',
-        'REGLAS:',
-        '1) Ignorá carátulas o instrucciones administrativas de portada.',
-        '2) Creá un objeto en "steps" por cada pregunta/ejercicio del parcial en orden correlativo.',
-        '3) En "type" usá: "mc" (múltiple opción con arreglo "options"), "journal" (asientos contables), "numeric" (cálculo de un importe) o "development" (desarrollo teórico/práctico).',
-        '',
-        'LETRA DEL PARCIAL (MARKDOWN):',
-        promptText
-      ].join('\n');
-      copyToClipboardSafe(msg);
-      playSoundEffect('success');
-      showToast('✓ Copiado: Prompt Parcial → JSON 1×1. Pegalo en Gemini y luego usá "3️⃣ Pegar JSON Parcial".');
-    }
-
-    function buildExamSolutionJsonPrompt(rawPromptMd, rawSolMd = '') {
-      return `Actuá como docente titular de ${courseState.name} (${activeCourse} - FCEA UdelaR). Resolvé este parcial ejercicio por ejercicio aplicando estrictamente los criterios y plan de cuentas de la cátedra, y devolveme ÚNICAMENTE un JSON válido (sin texto fuera del JSON) con esta estructura exacta:
-{
-  "solutions": [
-    {
-      "stepIndex": 1,
-      "correctIndex": null,
-      "solution": "Resolución completa del Ejercicio 1: cálculos auxiliares paso a paso, asientos Debe/Haber con importes exactos y criterio normativo aplicado."
-    }
-  ]
-}
-
-REGLAS:
-1) Respetá exactamente la numeración de cada pregunta ("stepIndex": 1, 2, 3...).
-2) Si una pregunta es múltiple opción, indicá en "correctIndex" el índice base 0 (0=A, 1=B, 2=C, 3=D) además de justificar por qué en "solution".
-3) Mostrá todos los cálculos intermedios (prorrateos, devengamientos, neteo de IVA) y los asientos contables claros.
-
-LETRA DEL PARCIAL:
-${rawPromptMd}
-${rawSolMd ? `\nPAUTA / SOLUCIÓN DE REFERENCIA ADJUNTA:\n${rawSolMd}` : ''}`;
-    }
-
-    function copyExamSolutionPromptForAI() {
-      const promptText = document.getElementById('new-exam-prompt').value.trim();
-      const solText = document.getElementById('new-exam-solution').value.trim();
-      if (!promptText && !solText) {
-        showToast('Primero cargá la letra o la solución del parcial en Markdown.');
-        return;
-      }
-      copyToClipboardSafe(buildExamSolutionJsonPrompt(promptText, solText));
-      playSoundEffect('success');
-      showToast('✓ Copiado: Prompt Solución → JSON. Pegalo en Gemini y luego usá "📥 Pegar JSON Solución".');
     }
 
     function copyCurrentExamSolutionPrompt() {
-      const ex = (courseState.exams || []).find(e => e.id === selectedExamId);
-      if (!ex) {
-        showToast('Seleccioná un parcial primero.');
-        return;
-      }
-      const stepsSummary = examSteps.map((s, i) => `Pregunta ${i + 1}:\n${s.prompt}`).join('\n\n');
-      copyToClipboardSafe(buildExamSolutionJsonPrompt(stepsSummary || ex.prompt, ''));
+      const exam = getSelectedExam();
+      if (!exam) return;
+      const stepsText = (exam.steps || []).map((s, i) => `Pregunta ${i + 1}:\n${s.prompt}`).join('\n\n');
+      const prompt = [
+        `Actuá como docente de ${courseState.name} (${activeCourse} - FCEA UdelaR). Resolvé cada pregunta del siguiente parcial y devolveme ÚNICAMENTE un JSON válido con esta estructura:`,
+        '{',
+        '  "solutions": [',
+        '    { "stepIndex": 1, "solution": "Cálculos paso a paso y asientos Debe/Haber", "correctIndex": 0 }',
+        '  ]',
+        '}',
+        '',
+        stepsText
+      ].join('\n');
+      copyToClipboardSafe(prompt);
       playSoundEffect('success');
       showToast('✓ Prompt de Solución JSON copiado para este parcial.');
     }
 
-    function openInlineSolutionJsonPaste() {
-      const ex = (courseState.exams || []).find(e => e.id === selectedExamId);
-      if (!ex) return;
+    function editCurrentExamStepSolution() {
+      const exam = getSelectedExam();
+      if (!exam || !exam.steps?.[currentExamStepIdx]) return;
       const box = document.getElementById('exam-step-solution-content');
+      const currentSol = exam.steps[currentExamStepIdx].solution || '';
       box.innerHTML = `
-        <div class="space-y-2">
-          <p class="text-[11px] text-purple-300 font-bold">Pegá el JSON de soluciones de Gemini para acoplar todas las preguntas 1×1:</p>
-          <textarea id="inline-sol-json-ta" rows="6" placeholder='{"solutions": [{"stepIndex": 1, "correctIndex": 0, "solution": "..."}]}'
-            class="w-full bg-slate-950 border border-purple-500/40 rounded-xl p-2.5 font-mono text-xs text-emerald-200"></textarea>
-          <button type="button" onclick="applyInlineSolutionJson()"
-            class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
-            ✓ Aplicar Soluciones JSON a todo el Parcial
-          </button>
-        </div>
+        <textarea id="inline-edit-sol-ta" rows="6" class="w-full bg-slate-950 border border-emerald-500/40 rounded-lg p-2 text-xs text-white">${escapeHtml(currentSol)}</textarea>
+        <button type="button" onclick="saveInlineEditedStepSolution()" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold cursor-pointer">Guardar Pauta</button>
       `;
     }
 
-    function applyInlineSolutionJson() {
-      const ex = (courseState.exams || []).find(e => e.id === selectedExamId);
-      const ta = document.getElementById('inline-sol-json-ta');
-      if (!ex || !ta) return;
-      try {
-        const cleaned = ta.value.trim().replace(/^```json\s*/i, '').replace(/```\s*$/, '');
-        const parsed = JSON.parse(cleaned);
-        const list = Array.isArray(parsed) ? parsed : (parsed.solutions || parsed.steps || []);
-        if (!list.length) throw new Error('Sin soluciones');
-
-        if (!Array.isArray(ex.structuredSteps) || !ex.structuredSteps.length) {
-          ex.structuredSteps = examSteps.map(s => ({ ...s }));
-        }
-
-        list.forEach((item, idx) => {
-          const targetIdx = typeof item.stepIndex === 'number' ? item.stepIndex - 1 : idx;
-          if (ex.structuredSteps[targetIdx]) {
-            ex.structuredSteps[targetIdx].solution = item.solution || ex.structuredSteps[targetIdx].solution;
-            if (typeof item.correctIndex === 'number') {
-              ex.structuredSteps[targetIdx].correctIndex = item.correctIndex;
-            }
-          }
-        });
-
-        ex.solution = ex.structuredSteps.map((s, i) => `Pregunta ${i + 1}:\n${s.solution}`).join('\n\n');
-        saveAllCourses();
-        examSteps = parseExamQuestions(ex.prompt, ex.solution, ex.structuredSteps);
-        renderCurrentExamStep();
-        playSoundEffect('fanfare');
-        showToast(`✓ ¡Soluciones JSON acopladas a ${list.length} pregunta(s)!`);
-      } catch (e) {
-        showToast('JSON inválido. Verificá que hayas copiado el bloque completo de Gemini.');
-      }
-    }
-
-    function applyPastedExamOrSolutionJson() {
-      const raw = document.getElementById('exam-json-paste-textarea')?.value.trim();
-      if (!raw) return;
-      try {
-        const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/, '');
-        const parsed = JSON.parse(cleaned);
-
-        if (examJsonPasteMode === 'solution') {
-          const list = Array.isArray(parsed) ? parsed : (parsed.solutions || parsed.steps || []);
-          const formatted = list.map((s, i) => `Pregunta ${s.stepIndex || (i + 1)}:\n${s.solution || ''}`).join('\n\n');
-          document.getElementById('new-exam-solution').value = formatted;
-          window._pendingExamSolutionsJson = list;
-          document.getElementById('exam-json-paste-panel').classList.add('hidden');
-          playSoundEffect('success');
-          showToast(`✓ ${list.length} solución(es) JSON listas. Ahora presioná "✓ Guardar Markdown Local (1×1)".`);
-          return;
-        }
-
-        const steps = Array.isArray(parsed) ? parsed : (parsed.steps || []);
-        if (!steps.length) {
-          showToast('El JSON no contiene preguntas en "steps".');
-          return;
-        }
-
-        if (Array.isArray(window._pendingExamSolutionsJson)) {
-          window._pendingExamSolutionsJson.forEach((solItem, idx) => {
-            const tIdx = typeof solItem.stepIndex === 'number' ? solItem.stepIndex - 1 : idx;
-            if (steps[tIdx]) {
-              steps[tIdx].solution = solItem.solution || steps[tIdx].solution;
-              if (typeof solItem.correctIndex === 'number') steps[tIdx].correctIndex = solItem.correctIndex;
-            }
-          });
-          window._pendingExamSolutionsJson = null;
-        }
-
-        const title = parsed.title || document.getElementById('new-exam-title').value.trim() || `Parcial ${new Date().toLocaleDateString('es-UY')}`;
-        const pattern = parsed.pattern || document.getElementById('new-exam-pattern').value.trim();
-        const fullPrompt = steps.map((s, i) => `Pregunta ${i + 1}:\n${s.prompt}`).join('\n\n');
-        const fullSol = steps.map((s, i) => `Pregunta ${i + 1}:\n${s.solution || ''}`).join('\n\n');
-
-        const newObj = {
-          id: 'exam-' + Date.now(),
-          title,
-          pattern,
-          prompt: fullPrompt,
-          solution: fullSol,
-          structuredSteps: steps,
-          userAttempt: '',
-          trapNote: ''
-        };
-
-        courseState.exams.unshift(newObj);
-        saveAllCourses();
-        document.getElementById('exam-json-paste-panel').classList.add('hidden');
-        toggleAddExamForm();
-        selectedExamId = newObj.id;
-        initExamsView();
-        playSoundEffect('fanfare');
-        showToast(`✓ ¡Parcial cargado en modo 1×1 con ${steps.length} pregunta(s)!`);
-      } catch (e) {
-        showToast('Error al leer el JSON. Asegurate de pegar el JSON completo de Gemini.');
-      }
-    }
-
-    function saveExamTrapNote() {
-      const ex = (courseState.exams || []).find(e => e.id === selectedExamId);
-      if (ex) {
-        ex.trapNote = document.getElementById('exam-trap-note').value;
-        saveAllCourses();
-      }
-    }
-
-    function saveNewExam() {
-      const title = document.getElementById('new-exam-title').value.trim() || `Parcial ${new Date().toLocaleDateString('es-UY')}`;
-      const pattern = document.getElementById('new-exam-pattern').value.trim();
-      const prompt = document.getElementById('new-exam-prompt').value.trim();
-      const solution = document.getElementById('new-exam-solution').value.trim();
-      if (!prompt) {
-        showToast('Cargá o pegá primero la letra del parcial.');
-        return;
-      }
-      const steps = parseExamQuestions(prompt, solution, null);
-      const newObj = {
-        id: 'exam-' + Date.now(),
-        title,
-        pattern,
-        prompt,
-        solution,
-        structuredSteps: steps,
-        userAttempt: '',
-        trapNote: ''
-      };
-      courseState.exams.unshift(newObj);
+    function saveInlineEditedStepSolution() {
+      const exam = getSelectedExam();
+      const val = document.getElementById('inline-edit-sol-ta')?.value || '';
+      if (!exam || !exam.steps?.[currentExamStepIdx]) return;
+      exam.steps[currentExamStepIdx].solution = val;
       saveAllCourses();
-      toggleAddExamForm();
-      selectedExamId = newObj.id;
-      initExamsView();
+      document.getElementById('exam-step-solution-content').innerHTML = renderAcademicSyntax(val);
       playSoundEffect('success');
-      showToast(`✓ Parcial guardado en modo 1×1 (${steps.length} pregunta(s)).`);
+    }
+
+    function prevExamStep() {
+      if (currentExamStepIdx > 0) {
+        currentExamStepIdx--;
+        renderSelectedExam();
+      }
+    }
+
+    function nextExamStep() {
+      const exam = getSelectedExam();
+      if (!exam) return;
+      if (currentExamStepIdx + 1 < (exam.steps || []).length) {
+        currentExamStepIdx++;
+        renderSelectedExam();
+      } else {
+        playSoundEffect('fanfare');
+        showToast('¡Llegaste al final del parcial!');
+      }
     }
 
     function saveExamUserAttempt() {
-      const ex = (courseState.exams || []).find(e => e.id === selectedExamId);
-      if (ex) {
-        ex.userAttempt = document.getElementById('exam-user-attempt').value;
-        saveAllCourses();
-      }
+      const exam = getSelectedExam();
+      if (!exam) return;
+      exam.fullUserAttempt = document.getElementById('exam-user-attempt')?.value || '';
+      saveAllCourses();
+    }
+
+    function saveExamTrapNote() {
+      const exam = getSelectedExam();
+      if (!exam) return;
+      exam.trapNote = document.getElementById('exam-trap-note')?.value || '';
+      saveAllCourses();
     }
 
     function toggleFullOfficialSolution() {
-      playSoundEffect('click');
-      const el = document.getElementById('exam-full-solution');
-      if (el) el.classList.toggle('hidden');
+      document.getElementById('exam-full-solution').classList.toggle('hidden');
     }
 
     // -----------------------------------------------------------
-    // 9. TEMPORIZADOR POMODORO Y BITÁCORA OBLIGATORIA
+    // 9. TEMPORIZADORES SINCRONIZADOS POR RELOJ REAL (Date.now)
     // -----------------------------------------------------------
-    let pomoLogs = [];
-    try {
-      pomoLogs = JSON.parse(localStorage.getItem('fcea_pomo_logs') || '[]');
-    } catch (e) {
-      pomoLogs = [];
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
     }
 
-    let pomoSelectedMins = 25;
-    let pomoSecondsLeft = 25 * 60;
-    let pomoEndTime = null;
-    let pomoIsBreak = false;
-    let pomoCycleCount = 0;
-    let pomoInterval = null;
-    let pomoRunning = false;
-
-    function getPomodoroBreakDurations(studyMins) {
-      if (studyMins <= 30) {
-        return { short: appSettings.breakLe30Short || 5, long: appSettings.breakLe30Long || 15 };
+    function renderExamTimerUI() {
+      const disp = document.getElementById('exam-timer-display');
+      if (disp) disp.textContent = formatMMSS(examTimerRemainingSec);
+      const favCont = document.getElementById('exam-fav-timers');
+      if (favCont) {
+        favCont.innerHTML = (appSettings.examFavorites || [30, 60, 120]).map(m => `
+          <button type="button" onclick="setExamTimerMinutes(${m})" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-purple-200 cursor-pointer">${m}m</button>
+        `).join('');
       }
-      return { short: appSettings.breakGt30Short || 10, long: appSettings.breakGt30Long || 30 };
+      const btn = document.getElementById('exam-timer-toggle-btn');
+      if (btn) btn.textContent = examTimerRunning ? '⏸ Pausar' : '▶ Iniciar';
     }
+
+    function setExamTimerMinutes(mins) {
+      clearInterval(examTimerInterval);
+      examTimerRunning = false;
+      examTimerEndTs = null;
+      examTimerTotalSec = mins * 60;
+      examTimerRemainingSec = examTimerTotalSec;
+      renderExamTimerUI();
+    }
+
+    function toggleExamTimer() {
+      playSoundEffect('click');
+      if (examTimerRunning) {
+        clearInterval(examTimerInterval);
+        examTimerRunning = false;
+        if (examTimerEndTs) {
+          examTimerRemainingSec = Math.max(0, Math.ceil((examTimerEndTs - Date.now()) / 1000));
+        }
+        examTimerEndTs = null;
+      } else {
+        if (examTimerRemainingSec <= 0) examTimerRemainingSec = examTimerTotalSec;
+        examTimerRunning = true;
+        examTimerEndTs = Date.now() + examTimerRemainingSec * 1000;
+        examTimerInterval = setInterval(() => {
+          examTimerRemainingSec = Math.max(0, Math.ceil((examTimerEndTs - Date.now()) / 1000));
+          renderExamTimerUI();
+          if (examTimerRemainingSec <= 0) {
+            clearInterval(examTimerInterval);
+            examTimerRunning = false;
+            examTimerEndTs = null;
+            playSoundEffect('alarm');
+            showToast('⏱️ ¡Tiempo de parcial finalizado!');
+            renderExamTimerUI();
+          }
+        }, 500);
+      }
+      renderExamTimerUI();
+    }
+
+    function resetExamTimer() {
+      clearInterval(examTimerInterval);
+      examTimerRunning = false;
+      examTimerEndTs = null;
+      examTimerRemainingSec = examTimerTotalSec;
+      renderExamTimerUI();
+    }
+
+    // POMODORO
+    let pomoWorkMinutes = 25;
+    let pomoRemainingSec = 25 * 60;
+    let pomoIsRunning = false;
+    let pomoEndTs = null;
+    let pomoInterval = null;
+    let pomoPhase = 'work';
+    let pomoCycleCount = 0;
+    let pomoLogs = [];
 
     function renderPomodoroUI() {
-      const formatted = formatClock(pomoSecondsLeft);
+      const timeStr = formatMMSS(pomoRemainingSec);
       const pillTime = document.getElementById('pomo-pill-time');
       const popDisp = document.getElementById('pomo-popover-display');
-      const pillIcon = document.getElementById('pomo-pill-icon');
-      const modeLbl = document.getElementById('pomo-mode-label');
-      const breakHint = document.getElementById('pomo-break-hint');
       const cycleBadge = document.getElementById('pomo-cycle-badge');
       const popCycles = document.getElementById('pomo-popover-cycles');
-      const favCont = document.getElementById('pomo-fav-buttons');
+      const modeLabel = document.getElementById('pomo-mode-label');
+      const startBtn = document.getElementById('pomo-start-btn');
 
-      if (pillTime) pillTime.textContent = formatted;
-      if (popDisp) popDisp.textContent = formatted;
-      if (pillIcon) pillIcon.textContent = pomoIsBreak ? '☕' : '🍅';
-      if (modeLbl) modeLbl.textContent = pomoIsBreak ? 'Descanso Activo' : `Bloque de Estudio (${pomoSelectedMins}m)`;
+      if (pillTime) pillTime.textContent = timeStr;
+      if (popDisp) popDisp.textContent = timeStr;
       if (cycleBadge) cycleBadge.textContent = `${pomoCycleCount}/4`;
       if (popCycles) popCycles.textContent = `${pomoCycleCount} de 4`;
+      if (modeLabel) modeLabel.textContent = pomoPhase === 'work' ? `Bloque de Estudio (${pomoWorkMinutes}m)` : 'Descanso Activo';
+      if (startBtn) startBtn.textContent = pomoIsRunning ? '⏸ Pausar' : '▶ Iniciar';
 
-      const brk = getPomodoroBreakDurations(pomoSelectedMins);
-      if (breakHint) breakHint.textContent = `Descanso: ${brk.short}m corto / ${brk.long}m largo`;
-
-      if (favCont) {
-        favCont.innerHTML = (appSettings.pomoFavorites || [25, 45, 60]).map(m => `
-          <button type="button" onclick="selectPomodoroPreset(${m})"
-            class="py-1.5 rounded-lg text-xs font-mono font-bold border transition cursor-pointer ${!pomoIsBreak && pomoSelectedMins === m ? 'bg-rose-500/25 border-rose-500/50 text-rose-200' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'}">
-            ${m}m
-          </button>
+      const favBtns = document.getElementById('pomo-fav-buttons');
+      if (favBtns) {
+        favBtns.innerHTML = (appSettings.pomoFavorites || [25, 45, 60]).map(m => `
+          <button type="button" onclick="selectPomodoroPreset(${m})" class="py-1.5 rounded-lg text-xs font-mono font-bold border cursor-pointer ${pomoWorkMinutes === m && pomoPhase === 'work' ? 'bg-rose-600 border-rose-500 text-white' : 'bg-slate-950 border-slate-800 text-slate-300 hover:text-white'}">${m}m</button>
         `).join('');
       }
     }
@@ -3320,111 +3323,88 @@ ${rawSolMd ? `\nPAUTA / SOLUCIÓN DE REFERENCIA ADJUNTA:\n${rawSolMd}` : ''}`;
       playSoundEffect('click');
       const dd = document.getElementById('academic-dropdown');
       if (dd) dd.classList.add('hidden');
-      const pop = document.getElementById('pomodoro-popover');
-      if (pop) pop.classList.toggle('hidden');
+      document.getElementById('pomodoro-popover').classList.toggle('hidden');
     }
 
     function selectPomodoroPreset(mins) {
-      playSoundEffect('click');
-      pausePomodoroTimer();
-      pomoIsBreak = false;
-      pomoSelectedMins = Math.max(1, Number(mins) || 25);
-      pomoSecondsLeft = pomoSelectedMins * 60;
-      pomoEndTime = null;
+      clearInterval(pomoInterval);
+      pomoIsRunning = false;
+      pomoEndTs = null;
+      pomoPhase = 'work';
+      pomoWorkMinutes = mins;
+      pomoRemainingSec = mins * 60;
       renderPomodoroUI();
-    }
-
-    function syncPomodoroTick() {
-      if (!pomoRunning || !pomoEndTime) return;
-      const remaining = Math.max(0, Math.ceil((pomoEndTime - Date.now()) / 1000));
-      pomoSecondsLeft = remaining;
-      renderPomodoroUI();
-      if (remaining <= 0) {
-        onPomodoroPhaseComplete();
-      }
     }
 
     function togglePomodoroTimer() {
       playSoundEffect('click');
-      if (pomoRunning) {
-        syncPomodoroTick();
-        pausePomodoroTimer();
+      if (pomoIsRunning) {
+        clearInterval(pomoInterval);
+        pomoIsRunning = false;
+        if (pomoEndTs) {
+          pomoRemainingSec = Math.max(0, Math.ceil((pomoEndTs - Date.now()) / 1000));
+        }
+        pomoEndTs = null;
       } else {
-        pomoRunning = true;
-        pomoEndTime = Date.now() + (pomoSecondsLeft * 1000);
-        const btn = document.getElementById('pomo-start-btn');
-        if (btn) btn.textContent = '⏸ Pausar';
-        pomoInterval = setInterval(syncPomodoroTick, 500);
+        if (pomoRemainingSec <= 0) pomoRemainingSec = pomoWorkMinutes * 60;
+        pomoIsRunning = true;
+        pomoEndTs = Date.now() + pomoRemainingSec * 1000;
+        pomoInterval = setInterval(() => {
+          pomoRemainingSec = Math.max(0, Math.ceil((pomoEndTs - Date.now()) / 1000));
+          renderPomodoroUI();
+          if (pomoRemainingSec <= 0) {
+            clearInterval(pomoInterval);
+            pomoIsRunning = false;
+            pomoEndTs = null;
+            onPomodoroPhaseComplete();
+          }
+        }, 500);
       }
-    }
-
-    function pausePomodoroTimer() {
-      pomoRunning = false;
-      pomoEndTime = null;
-      clearInterval(pomoInterval);
-      const btn = document.getElementById('pomo-start-btn');
-      if (btn) btn.textContent = '▶ Iniciar';
+      renderPomodoroUI();
     }
 
     function resetPomodoroTimer() {
-      playSoundEffect('click');
-      pausePomodoroTimer();
-      pomoIsBreak = false;
-      pomoSecondsLeft = pomoSelectedMins * 60;
-      pomoEndTime = null;
+      clearInterval(pomoInterval);
+      pomoIsRunning = false;
+      pomoEndTs = null;
+      pomoPhase = 'work';
+      pomoRemainingSec = pomoWorkMinutes * 60;
       renderPomodoroUI();
     }
 
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) {
-        syncPomodoroTick();
-        syncExamTimerTick();
-      }
-    });
-
     function onPomodoroPhaseComplete() {
-      pausePomodoroTimer();
-      playSoundEffect('classroom_bell');
-      if (!pomoIsBreak) {
+      playSoundEffect('alarm');
+      if (pomoPhase === 'work') {
         pomoCycleCount = (pomoCycleCount % 4) + 1;
-        if (pomoCycleCount === 4) playSoundEffect('celebration_4');
-        const brk = getPomodoroBreakDurations(pomoSelectedMins);
-        const nextBreakMins = pomoCycleCount === 4 ? brk.long : brk.short;
-        document.getElementById('pomo-modal-badge').textContent = `Bloque ${pomoCycleCount} de 4 completado`;
-        document.getElementById('pomo-next-break-mins').textContent = nextBreakMins;
-        document.getElementById('pomo-reflection-input').value = '';
+        const isLong = pomoCycleCount === 4;
+        const breakMins = pomoWorkMinutes <= 30
+          ? (isLong ? appSettings.breakLe30Long : appSettings.breakLe30Short)
+          : (isLong ? appSettings.breakGt30Long : appSettings.breakGt30Short);
+        document.getElementById('pomo-next-break-mins').textContent = breakMins;
         document.getElementById('pomo-reflection-modal').classList.remove('hidden');
       } else {
-        pomoIsBreak = false;
-        pomoSecondsLeft = pomoSelectedMins * 60;
-        pomoEndTime = null;
-        renderPomodoroUI();
-        showToast('☕ Descanso terminado. ¡Listo para el próximo bloque!');
+        pomoPhase = 'work';
+        pomoRemainingSec = pomoWorkMinutes * 60;
+        showToast('🍅 Descanso terminado. ¡Listo para el próximo bloque!');
       }
+      renderPomodoroUI();
     }
 
     function submitPomodoroReflection() {
-      const note = document.getElementById('pomo-reflection-input').value.trim();
-      if (!note) {
-        showToast('Escribí al menos una línea sobre lo que estudiaste antes de pasar al descanso.');
-        return;
-      }
+      const note = document.getElementById('pomo-reflection-input').value.trim() || 'Bloque completado sin notas.';
       pomoLogs.unshift({
-        id: 'pomo-' + Date.now(),
+        date: new Date().toLocaleString('es-UY'),
         course: activeCourse,
-        duration: pomoSelectedMins,
-        note,
-        date: new Date().toLocaleDateString('es-UY')
+        minutes: pomoWorkMinutes,
+        note
       });
       localStorage.setItem('fcea_pomo_logs', JSON.stringify(pomoLogs));
+      document.getElementById('pomo-reflection-input').value = '';
       document.getElementById('pomo-reflection-modal').classList.add('hidden');
 
-      const brk = getPomodoroBreakDurations(pomoSelectedMins);
-      const nextBreakMins = pomoCycleCount === 4 ? brk.long : brk.short;
-      pomoIsBreak = true;
-      pomoSecondsLeft = nextBreakMins * 60;
-      pomoEndTime = null;
-      renderPomodoroUI();
+      const breakMins = Number(document.getElementById('pomo-next-break-mins').textContent) || 5;
+      pomoPhase = 'break';
+      pomoRemainingSec = breakMins * 60;
       renderPomodoroLogs();
       togglePomodoroTimer();
     }
@@ -3432,31 +3412,32 @@ ${rawSolMd ? `\nPAUTA / SOLUCIÓN DE REFERENCIA ADJUNTA:\n${rawSolMd}` : ''}`;
     function renderPomodoroLogs() {
       const list = document.getElementById('pomo-logs-list');
       const totalEl = document.getElementById('pomo-total-logs');
+      if (totalEl) totalEl.textContent = `${pomoLogs.length} bloque(s)`;
       if (!list) return;
-      const courseLogs = pomoLogs.filter(l => l.course === activeCourse);
-      if (totalEl) totalEl.textContent = `${courseLogs.length} bloque(s)`;
-      list.innerHTML = courseLogs.length === 0
-        ? '<p class="text-xs text-slate-500">Todavía no completaste bloques Pomodoro en esta materia.</p>'
-        : courseLogs.map(l => `
-          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800/80 flex items-start justify-between gap-3 text-xs">
-            <div class="space-y-0.5">
-              <span class="font-mono text-[11px] text-rose-300 font-bold">🍅 ${l.duration} min · ${escapeHtml(l.date)}</span>
-              <p class="text-slate-200">${escapeHtml(l.note)}</p>
+      list.innerHTML = pomoLogs.length === 0
+        ? '<p class="text-xs text-slate-500">Completá un bloque Pomodoro para registrar tu avance aquí.</p>'
+        : pomoLogs.slice(0, 15).map(l => `
+          <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs flex items-start justify-between gap-2">
+            <div>
+              <span class="font-mono text-[10px] text-rose-300 font-bold">[${escapeHtml(l.course || 'C10')} · ${l.minutes}m]</span>
+              <p class="text-slate-300 mt-0.5">${escapeHtml(l.note)}</p>
             </div>
+            <span class="text-[10px] font-mono text-slate-500 shrink-0">${escapeHtml(l.date)}</span>
           </div>
         `).join('');
     }
 
     // -----------------------------------------------------------
-    // 10. CALCULADORA CONTABLE (NUMPAD LAPTOP + CELULAR + ESTÁTICA)
+    // 10. CALCULADORA COMPACTA EN BARRA SUPERIOR
     // -----------------------------------------------------------
     function toggleCalculator() {
       playSoundEffect('click');
       const calc = document.getElementById('floating-calc');
-      calc.classList.toggle('hidden');
-      if (!calc.classList.contains('hidden')) {
+      if (!calc) return;
+      const isHidden = calc.classList.toggle('hidden');
+      if (!isHidden) {
         const disp = document.getElementById('calc-display');
-        if (disp && window.innerWidth >= 768) disp.focus();
+        if (disp) disp.focus();
       }
     }
 
@@ -3663,6 +3644,7 @@ ${rawSolMd ? `\nPAUTA / SOLUCIÓN DE REFERENCIA ADJUNTA:\n${rawSolMd}` : ''}`;
             if (!existingExercises.has(pKey)) {
               existingExercises.add(pKey);
               ex.id = ex.id || ('ex-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+              ex.unit = (ex.unit && String(ex.unit).trim()) || inferUnitFromContent(ex, 'Práctica General');
               courseState.exercises.push(ex);
               added++;
             }
@@ -3681,8 +3663,10 @@ ${rawSolMd ? `\nPAUTA / SOLUCIÓN DE REFERENCIA ADJUNTA:\n${rawSolMd}` : ''}`;
           data.theoryNotes.forEach(th => {
             if (!th.title || !th.formal) return;
             const tKey = normKey(th.title);
+            const resolvedUnit = (th.unit && String(th.unit).trim()) || inferUnitFromContent(th, 'Unidad General');
             if (existingTheoryMap.has(tKey)) {
               const prev = existingTheoryMap.get(tKey);
+              if (th.unit && th.unit.trim()) prev.unit = th.unit.trim();
               if (th.eli5 && !prev.eli5) {
                 prev.eli5 = th.eli5;
                 prev.formal = th.formal;
@@ -3690,6 +3674,7 @@ ${rawSolMd ? `\nPAUTA / SOLUCIÓN DE REFERENCIA ADJUNTA:\n${rawSolMd}` : ''}`;
               }
             } else {
               th.id = th.id || ('th-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+              th.unit = resolvedUnit;
               courseState.theoryNotes.unshift(th);
               existingTheoryMap.set(tKey, th);
               added++;
@@ -3703,6 +3688,7 @@ ${rawSolMd ? `\nPAUTA / SOLUCIÓN DE REFERENCIA ADJUNTA:\n${rawSolMd}` : ''}`;
             if (!existingFormulas.has(fKey)) {
               existingFormulas.add(fKey);
               fm.id = fm.id || ('fm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+              fm.unit = (fm.unit && String(fm.unit).trim()) || inferUnitFromContent(fm, 'Unidad General');
               courseState.formulas.unshift(fm);
               added++;
             }
