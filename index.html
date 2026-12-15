@@ -151,7 +151,7 @@
 
   <!-- BARRA SUPERIOR ACADÉMICA -->
   <header id="app-top-header" class="hidden sticky top-0 z-50 bg-[#050814] border-b border-slate-800">
-    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="relative" id="academic-menu-wrapper" onclick="event.stopPropagation()">
         <button type="button" id="academic-menu-btn" onclick="toggleAcademicMenu(event)"
           class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-300 shadow-md transition cursor-pointer">
@@ -196,6 +196,23 @@
             <span class="text-[10px] font-mono text-purple-400">Simulacro</span>
           </button>
         </div>
+      </div>
+
+      <!-- CALCULADORA HORIZONTAL COMPACTA ENTRE SELECTOR DE MODO Y RACHA -->
+      <div id="floating-calc" class="hidden order-3 md:order-none w-full md:w-auto md:flex-1 md:max-w-md flex items-center gap-1 bg-slate-950 border border-emerald-500/40 rounded-xl px-2 py-1">
+        <input type="text" id="calc-display" inputmode="decimal" placeholder="0"
+          oninput="this.value = this.value.replace(/,/g, '.').replace(/[^0-9+\-*/.%()]/g, '')"
+          onkeydown="if(event.key==='Enter'){ event.preventDefault(); evaluateCalc(); }"
+          class="min-w-0 flex-1 bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-right font-mono text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-emerald-500" />
+        <button type="button" onclick="clearCalc()" title="Limpiar" class="px-1.5 py-1 rounded bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 font-mono text-[11px] font-bold cursor-pointer">C</button>
+        <button type="button" onclick="backspaceCalc()" title="Borrar último" class="px-1.5 py-1 rounded bg-slate-800 text-amber-300 hover:bg-slate-700 font-mono text-[11px] font-bold cursor-pointer">⌫</button>
+        <button type="button" onclick="applyPercentCalc()" title="Porcentaje" class="px-1.5 py-1 rounded bg-slate-800 text-amber-300 hover:bg-slate-700 font-mono text-[11px] font-bold cursor-pointer">%</button>
+        <button type="button" onclick="appendCalc('/')" class="px-1.5 py-1 rounded bg-slate-800 text-emerald-300 hover:bg-slate-700 font-mono text-[11px] font-bold cursor-pointer">÷</button>
+        <button type="button" onclick="appendCalc('*')" class="px-1.5 py-1 rounded bg-slate-800 text-emerald-300 hover:bg-slate-700 font-mono text-[11px] font-bold cursor-pointer">×</button>
+        <button type="button" onclick="appendCalc('-')" class="px-1.5 py-1 rounded bg-slate-800 text-emerald-300 hover:bg-slate-700 font-mono text-[11px] font-bold cursor-pointer">−</button>
+        <button type="button" onclick="appendCalc('+')" class="px-1.5 py-1 rounded bg-slate-800 text-emerald-300 hover:bg-slate-700 font-mono text-[11px] font-bold cursor-pointer">+</button>
+        <button type="button" onclick="evaluateCalc()" class="px-2 py-1 rounded bg-emerald-600 text-white hover:bg-emerald-500 font-mono text-[11px] font-bold cursor-pointer">=</button>
+        <button type="button" onclick="toggleCalculator()" title="Cerrar calculadora" class="px-1.5 py-1 rounded text-slate-400 hover:text-white text-[11px] cursor-pointer">✕</button>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2">
@@ -644,46 +661,76 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <label class="text-xs font-bold text-amber-300">1. Letra / Consigna del Parcial</label>
-              <label class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-sky-300 cursor-pointer">
-                📄 Subir PDF Letra
-                <input type="file" accept=".pdf,.txt" class="hidden" onchange="handleExamFileUpload(event, 'prompt')" />
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-bold text-amber-300">1. Letra del Parcial (PDF → Markdown)</label>
+              <label class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-[11px] font-bold text-white cursor-pointer">
+                1️⃣ PDF Letra → .md
+                <input type="file" accept=".pdf,.txt,.md" class="hidden" onchange="handleExamFileUpload(event, 'prompt')" />
               </label>
             </div>
-            <textarea id="new-exam-prompt" rows="6" placeholder="Pegá aquí la letra o subí el PDF del parcial..."
-              class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200"></textarea>
+            <textarea id="new-exam-prompt" rows="6" placeholder="Subí el PDF del parcial para convertirlo a Markdown limpio..."
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-200"></textarea>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="copyExamPromptForAI()"
+                class="flex-1 px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold cursor-pointer">
+                2️⃣ Prompt Parcial → JSON 1×1
+              </button>
+              <button type="button" onclick="openExamJsonPasteBox('exam')"
+                class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold cursor-pointer">
+                3️⃣ Pegar JSON Parcial
+              </button>
+            </div>
           </div>
 
           <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <label class="text-xs font-bold text-emerald-300">2. Solución Oficial de Cátedra</label>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-bold text-emerald-300">2. Solución Oficial (PDF → Markdown)</label>
               <label class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-emerald-300 cursor-pointer">
-                📄 Subir PDF Solución
-                <input type="file" accept=".pdf,.txt" class="hidden" onchange="handleExamFileUpload(event, 'solution')" />
+                📄 PDF Solución → .md
+                <input type="file" accept=".pdf,.txt,.md" class="hidden" onchange="handleExamFileUpload(event, 'solution')" />
               </label>
             </div>
-            <textarea id="new-exam-solution" rows="6" placeholder="Pegá aquí la solución oficial o subí el PDF de pauta..."
-              class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200"></textarea>
+            <textarea id="new-exam-solution" rows="6" placeholder="Opcional: subí la pauta oficial o pedile la solución en JSON a Gemini..."
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-200"></textarea>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="copyExamSolutionPromptForAI()"
+                class="flex-1 px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-extrabold cursor-pointer">
+                📋 Prompt Solución → JSON
+              </button>
+              <button type="button" onclick="openExamJsonPasteBox('solution')"
+                class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold cursor-pointer">
+                📥 Pegar JSON Solución
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CAJA DE PEGADO DIRECTO DE JSON PARA PARCIAL O SOLUCIÓN -->
+        <div id="exam-json-paste-panel" class="hidden bg-slate-950 border border-emerald-500/40 rounded-xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="exam-json-paste-label" class="text-xs font-bold text-emerald-300">Pegá aquí el JSON devuelto por Gemini:</span>
+            <button type="button" onclick="document.getElementById('exam-json-paste-panel').classList.add('hidden')" class="text-xs text-slate-400 hover:text-white">✕</button>
+          </div>
+          <textarea id="exam-json-paste-textarea" rows="5" placeholder='{"title": "...", "steps": [{"prompt": "...", "type": "journal", "solution": "..."}]}'
+            class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 font-mono text-xs text-emerald-200"></textarea>
+          <div class="flex justify-end">
+            <button type="button" onclick="applyPastedExamOrSolutionJson()"
+              class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
+              ✓ Cargar JSON al Simulador 1×1
+            </button>
           </div>
         </div>
 
         <div id="exam-upload-status" class="hidden text-xs font-mono text-sky-300"></div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="parseAndSaveExamWithGemini()"
-              class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-emerald-600 hover:from-purple-500 hover:to-emerald-500 text-white text-xs font-extrabold shadow-lg cursor-pointer">
-              ✨ Procesar Parcial + Solución con Gemini
-            </button>
-            <button type="button" onclick="copyExamPromptForAI()"
-              class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 text-xs font-bold cursor-pointer">
-              📋 Copiar Prompt Manual
-            </button>
-          </div>
+          <button type="button" onclick="parseAndSaveExamWithGemini()"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-purple-300 text-xs font-bold cursor-pointer">
+            ✨ Procesar directo con API Key
+          </button>
           <button type="button" onclick="saveNewExam()"
             class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold cursor-pointer">
-            ✓ Guardar sin IA (Local)
+            ✓ Guardar Markdown Local (1×1)
           </button>
         </div>
       </div>
@@ -696,9 +743,9 @@
           </div>
           <div class="flex items-center gap-2">
             <span id="exam-step-score" class="text-xs font-mono text-slate-400">Revisados: 0</span>
-            <button type="button" onclick="askGeminiHintForExamStep()"
-              class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs font-bold text-amber-200 cursor-pointer">
-              ✨ Pista IA
+            <button type="button" onclick="copyCurrentExamSolutionPrompt()" title="Copiar prompt para que Gemini devuelva la solución en JSON"
+              class="px-3 py-1.5 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 text-xs font-bold text-purple-200 cursor-pointer">
+              📋 Prompt Solución JSON
             </button>
             <button type="button" onclick="toggleExamStepSolution()"
               class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-300 cursor-pointer">
@@ -757,6 +804,7 @@
             <div class="flex items-center justify-between border-b border-emerald-500/25 pb-2">
               <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-emerald-300">✓ Resolución de esta Pregunta</h4>
               <div class="flex items-center gap-2">
+                <button type="button" onclick="openInlineSolutionJsonPaste()" class="text-[11px] text-purple-300 hover:text-purple-200 font-bold cursor-pointer">📥 Pegar JSON Solución</button>
                 <button type="button" onclick="editCurrentExamStepSolution()" class="text-[11px] text-amber-300 hover:text-amber-200 cursor-pointer">✏️ Editar</button>
                 <button type="button" onclick="toggleExamStepSolution()" class="text-[11px] text-slate-400 hover:text-white cursor-pointer">Ocultar</button>
               </div>
@@ -808,44 +856,6 @@
       </div>
     </section>
   </main>
-
-  <!-- CALCULADORA FLOTANTE DE CINTA -->
-  <div id="floating-calc" class="hidden fixed top-20 right-3 sm:right-4 z-40 w-[calc(100vw-1.5rem)] max-w-[18.5rem] bg-slate-900/95 backdrop-blur-md border border-emerald-500/40 rounded-2xl shadow-2xl overflow-hidden">
-    <div id="calc-header" class="bg-slate-950 px-3.5 py-2.5 border-b border-slate-800 flex items-center justify-between cursor-move select-none">
-      <span class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">🧮 Calculadora Contable</span>
-      <button type="button" onclick="toggleCalculator()" class="text-slate-400 hover:text-white text-xs px-1.5">✕</button>
-    </div>
-    <div class="p-3 space-y-2.5">
-      <div id="calc-tape" class="h-14 overflow-y-auto bg-slate-950/90 border border-slate-800 rounded-lg p-2 text-[11px] font-mono text-slate-400 space-y-0.5"></div>
-      <input type="text" id="calc-display" placeholder="0" onkeydown="if(event.key==='Enter') evaluateCalc()"
-        class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-right font-mono text-lg font-bold text-white focus:outline-none focus:border-emerald-500" />
-      <div class="grid grid-cols-4 gap-1.5 font-mono text-xs font-bold">
-        <button type="button" onclick="clearCalc()" class="p-2.5 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30">C</button>
-        <button type="button" onclick="appendCalc('/1.22')" class="p-2.5 rounded-lg bg-slate-800 text-amber-300 hover:bg-slate-700">/1.22</button>
-        <button type="button" onclick="appendCalc('*0.22')" class="p-2.5 rounded-lg bg-slate-800 text-amber-300 hover:bg-slate-700">IVA</button>
-        <button type="button" onclick="appendCalc('/')" class="p-2.5 rounded-lg bg-slate-800 text-emerald-300 hover:bg-slate-700">÷</button>
-
-        <button type="button" onclick="appendCalc('7')" class="p-2.5 rounded-lg bg-slate-800/80 text-white hover:bg-slate-700">7</button>
-        <button type="button" onclick="appendCalc('8')" class="p-2.5 rounded-lg bg-slate-800/80 text-white hover:bg-slate-700">8</button>
-        <button type="button" onclick="appendCalc('9')" class="p-2.5 rounded-lg bg-slate-800/80 text-white hover:bg-slate-700">9</button>
-        <button type="button" onclick="appendCalc('*')" class="p-2.5 rounded-lg bg-slate-800 text-emerald-300 hover:bg-slate-700">×</button>
-
-        <button type="button" onclick="appendCalc('4')" class="p-2.5 rounded-lg bg-slate-800/80 text-white hover:bg-slate-700">4</button>
-        <button type="button" onclick="appendCalc('5')" class="p-2.5 rounded-lg bg-slate-800/80 text-white hover:bg-slate-700">5</button>
-        <button type="button" onclick="appendCalc('6')" class="p-2.5 rounded-lg bg-slate-800/80 text-white hover:bg-slate-700">6</button>
-        <button type="button" onclick="appendCalc('-')" class="p-2.5 rounded-lg bg-slate-800 text-emerald-300 hover:bg-slate-700">−</button>
-
-        <button type="button" onclick="appendCalc('1')" class="p-2.5 rounded-lg bg-slate-800/80 text-white hover:bg-slate-700">1</button>
-        <button type="button" onclick="appendCalc('2')" class="p-2.5 rounded-lg bg-slate-800/80 text-white hover:bg-slate-700">2</button>
-        <button type="button" onclick="appendCalc('3')" class="p-2.5 rounded-lg bg-slate-800/80 text-white hover:bg-slate-700">3</button>
-        <button type="button" onclick="appendCalc('+')" class="p-2.5 rounded-lg bg-slate-800 text-emerald-300 hover:bg-slate-700">+</button>
-
-        <button type="button" onclick="appendCalc('0')" class="col-span-2 p-2.5 rounded-lg bg-slate-800/80 text-white hover:bg-slate-700">0</button>
-        <button type="button" onclick="appendCalc('.')" class="p-2.5 rounded-lg bg-slate-800/80 text-white hover:bg-slate-700">.</button>
-        <button type="button" onclick="evaluateCalc()" class="p-2.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-500">=</button>
-      </div>
-    </div>
-  </div>
 
   <!-- MODAL 1: OPCIONES GLOBALES -->
   <div id="options-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
@@ -2478,6 +2488,7 @@ ${text}`;
     let examStepAnswers = {};
     let examShowSolutionAlongside = false;
     let examTimerSeconds = 45 * 60;
+    let examTimerEndTime = null;
     let examTimerInterval = null;
     let examTimerRunning = false;
 
@@ -2511,31 +2522,38 @@ ${text}`;
       pauseExamTimer();
       const clamped = Math.max(1, Math.min(180, Number(mins) || 45));
       examTimerSeconds = clamped * 60;
+      examTimerEndTime = null;
       renderExamTimerUI();
+    }
+
+    function syncExamTimerTick() {
+      if (!examTimerRunning || !examTimerEndTime) return;
+      const remaining = Math.max(0, Math.ceil((examTimerEndTime - Date.now()) / 1000));
+      examTimerSeconds = remaining;
+      renderExamTimerUI();
+      if (remaining <= 0) {
+        pauseExamTimer();
+        playSoundEffect('classroom_bell');
+        showToast('⏰ Tiempo de parcial finalizado.');
+      }
     }
 
     function toggleExamTimer() {
       playSoundEffect('click');
       if (examTimerRunning) {
+        syncExamTimerTick();
         pauseExamTimer();
       } else {
         examTimerRunning = true;
+        examTimerEndTime = Date.now() + (examTimerSeconds * 1000);
         document.getElementById('exam-timer-toggle-btn').textContent = '⏸ Pausar';
-        examTimerInterval = setInterval(() => {
-          if (examTimerSeconds > 0) {
-            examTimerSeconds--;
-            renderExamTimerUI();
-          } else {
-            pauseExamTimer();
-            playSoundEffect('classroom_bell');
-            showToast('⏰ Tiempo de parcial finalizado.');
-          }
-        }, 1000);
+        examTimerInterval = setInterval(syncExamTimerTick, 500);
       }
     }
 
     function pauseExamTimer() {
       examTimerRunning = false;
+      examTimerEndTime = null;
       clearInterval(examTimerInterval);
       const btn = document.getElementById('exam-timer-toggle-btn');
       if (btn) btn.textContent = '▶ Iniciar';
@@ -2550,7 +2568,7 @@ ${text}`;
       if (Array.isArray(structuredSteps) && structuredSteps.length > 0) {
         return structuredSteps.map(s => ({
           prompt: s.prompt || '',
-          solution: s.solution || 'Sin pauta.',
+          solution: s.solution || 'Sin pauta oficial aún. Usá "📋 Prompt Solución JSON" para generarla con Gemini.',
           type: s.type || 'development',
           options: Array.isArray(s.options) ? s.options : [],
           correctIndex: typeof s.correctIndex === 'number' ? s.correctIndex : null
@@ -2561,13 +2579,13 @@ ${text}`;
       const solText = String(rawSolution || '').trim();
       if (!text) return [{ prompt: 'Sin consigna cargada.', solution: solText || 'Sin pauta.', type: 'development', options: [] }];
 
-      const startMatch = text.search(/(?:^|\n)\s*(Pregunta|Ejercicio|Punto)\s*1\b/i);
+      const startMatch = text.search(/(?:^|\n)\s*(?:#{1,3}\s*)?(?:Pregunta|Ejercicio|Punto|Problema)\s*1\b/i);
       const body = startMatch >= 0 ? text.slice(startMatch).trim() : text;
 
-      const splitRegex = /(?=(?:^|\n)\s*(?:Pregunta|Ejercicio|Punto)\s*\d+\b)/i;
+      const splitRegex = /(?=(?:^|\n)\s*(?:#{1,3}\s*)?(?:Pregunta|Ejercicio|Punto|Problema)\s*\d+\b)/i;
       const chunks = body.split(splitRegex).map(c => c.trim()).filter(Boolean);
 
-      const solSplitRegex = /(?=(?:^|\n)\s*(?:Pregunta|Ejercicio|Punto)\s*\d+\b)/i;
+      const solSplitRegex = /(?=(?:^|\n)\s*(?:#{1,3}\s*)?(?:Pregunta|Ejercicio|Punto|Problema)\s*\d+\b)/i;
       const solChunks = solText.split(solSplitRegex).map(c => c.trim()).filter(Boolean);
 
       return chunks.map((chunk, idx) => {
@@ -2947,72 +2965,244 @@ ${text}`;
       if (!file) return;
       const st = document.getElementById('exam-upload-status');
       st.classList.remove('hidden');
-      st.textContent = `Extrayendo texto de ${file.name}...`;
+      st.textContent = `1️⃣ Convirtiendo ${file.name} a Markdown estructurado...`;
 
-      const text = file.name.toLowerCase().endsWith('.pdf')
+      const rawText = file.name.toLowerCase().endsWith('.pdf')
         ? await extractCleanTextFromPDF(file)
         : await file.text();
+      const mdText = transformTextToCleanMarkdown(rawText);
 
       if (target === 'prompt') {
-        document.getElementById('new-exam-prompt').value = text;
+        document.getElementById('new-exam-prompt').value = mdText;
         if (!document.getElementById('new-exam-title').value) {
           document.getElementById('new-exam-title').value = file.name.replace(/\.[^.]+$/, '');
         }
+        st.textContent = `✓ Letra convertida a Markdown (${mdText.length.toLocaleString()} caracteres). Ahora presioná "2️⃣ Prompt Parcial → JSON 1×1".`;
       } else {
-        document.getElementById('new-exam-solution').value = text;
+        document.getElementById('new-exam-solution').value = mdText;
+        st.textContent = `✓ Solución convertida a Markdown. Podés usar "📋 Prompt Solución → JSON" o guardar.`;
       }
-      st.textContent = `✓ ${file.name} cargado correctamente.`;
+      playSoundEffect('success');
+    }
+
+    let examJsonPasteMode = 'exam';
+
+    function openExamJsonPasteBox(mode) {
+      examJsonPasteMode = mode;
+      const panel = document.getElementById('exam-json-paste-panel');
+      const lbl = document.getElementById('exam-json-paste-label');
+      const ta = document.getElementById('exam-json-paste-textarea');
+      if (!panel || !lbl || !ta) return;
+      panel.classList.remove('hidden');
+      ta.value = '';
+      if (mode === 'solution') {
+        lbl.textContent = 'Pegá aquí el JSON de SOLUCIONES devuelto por Gemini (se acoplará 1×1 a las preguntas):';
+        ta.placeholder = '{"solutions": [{"stepIndex": 1, "correctIndex": 0, "solution": "Cálculos auxiliares y asiento paso a paso..."}]}';
+      } else {
+        lbl.textContent = 'Pegá aquí el JSON del PARCIAL 1×1 devuelto por Gemini:';
+        ta.placeholder = '{"title": "1ra Revisión", "pattern": "Temas", "steps": [{"prompt": "...", "type": "journal", "options": [], "correctIndex": null, "solution": "..."}]}';
+      }
     }
 
     function copyExamPromptForAI() {
       const promptText = document.getElementById('new-exam-prompt').value.trim();
       if (!promptText) {
-        showToast('Primero pegá o subí la letra del parcial.');
+        showToast('Primero subí el PDF de la letra (o pegá el Markdown).');
         return;
       }
-      const msg = `Resolvé este parcial de ${courseState.name} (${activeCourse} - FCEA UdelaR) ejercicio por ejercicio aplicando estrictamente los criterios y el plan de cuentas de la cátedra. Indicá cálculos auxiliares y asientos completos:\n\n${promptText}`;
+      const msg = `Actuá como docente titular de ${courseState.name} (${activeCourse} - FCEA UdelaR). Convertí este parcial en Markdown en un JSON válido (sin texto fuera del JSON) para estudiarlo pregunta por pregunta (1×1) con esta estructura exacta:
+{
+  "title": "Nombre del parcial o revisión",
+  "pattern": "Temas principales evaluados",
+  "steps": [
+    {
+      "prompt": "Enunciado completo y limpio de la Pregunta 1 (conservando todos los datos numéricos y fechas)",
+      "type": "journal",
+      "options": [],
+      "correctIndex": null,
+      "solution": "Si hay solución adjunta o evidente, incluirla; si no, dejar 'Pendiente de pauta oficial'"
+    },
+    {
+      "prompt": "Enunciado de Pregunta 2 si es múltiple opción",
+      "type": "mc",
+      "options": ["Opción A", "Opción B", "Opción C", "Opción D"],
+      "correctIndex": 0,
+      "solution": "Justificación breve"
+    }
+  ]
+}
+
+REGLAS:
+1) Ignorá carátulas o instrucciones administrativas de portada.
+2) Creá un objeto en "steps" por cada pregunta/ejercicio del parcial en orden correlativo.
+3) En "type" usá: "mc" (múltiple opción con arreglo "options"), "journal" (asientos contables), "numeric" (cálculo de un importe) o "development" (desarrollo teórico/práctico).
+
+LETRA DEL PARCIAL (MARKDOWN):
+${promptText}`;
       copyToClipboardSafe(msg);
-      showToast('Letra + Prompt copiados para Gemini o NotebookLM.');
+      playSoundEffect('success');
+      showToast('✓ Copiado: Prompt Parcial → JSON 1×1. Pegalo en Gemini y luego usá "3️⃣ Pegar JSON Parcial".');
     }
 
-    function saveNewExam() {
-      const title = document.getElementById('new-exam-title').value.trim() || `Parcial ${new Date().toLocaleDateString('es-UY')}`;
-      const pattern = document.getElementById('new-exam-pattern').value.trim();
-      const prompt = document.getElementById('new-exam-prompt').value.trim();
-      const solution = document.getElementById('new-exam-solution').value.trim() || 'Pendiente de pauta oficial.';
+    function buildExamSolutionJsonPrompt(rawPromptMd, rawSolMd = '') {
+      return `Actuá como docente titular de ${courseState.name} (${activeCourse} - FCEA UdelaR). Resolvé este parcial ejercicio por ejercicio aplicando estrictamente los criterios y plan de cuentas de la cátedra, y devolveme ÚNICAMENTE un JSON válido (sin texto fuera del JSON) con esta estructura exacta:
+{
+  "solutions": [
+    {
+      "stepIndex": 1,
+      "correctIndex": null,
+      "solution": "Resolución completa del Ejercicio 1: cálculos auxiliares paso a paso, asientos Debe/Haber con importes exactos y criterio normativo aplicado."
+    }
+  ]
+}
 
-      if (!prompt) {
-        showToast('Ingresá o subí la letra del parcial.');
+REGLAS:
+1) Respetá exactamente la numeración de cada pregunta ("stepIndex": 1, 2, 3...).
+2) Si una pregunta es múltiple opción, indicá en "correctIndex" el índice base 0 (0=A, 1=B, 2=C, 3=D) además de justificar por qué en "solution".
+3) Mostrá todos los cálculos intermedios (prorrateos, devengamientos, neteo de IVA) y los asientos contables claros.
+
+LETRA DEL PARCIAL:
+${rawPromptMd}
+${rawSolMd ? `\nPAUTA / SOLUCIÓN DE REFERENCIA ADJUNTA:\n${rawSolMd}` : ''}`;
+    }
+
+    function copyExamSolutionPromptForAI() {
+      const promptText = document.getElementById('new-exam-prompt').value.trim();
+      const solText = document.getElementById('new-exam-solution').value.trim();
+      if (!promptText && !solText) {
+        showToast('Primero cargá la letra o la solución del parcial en Markdown.');
         return;
       }
-      const newObj = {
-        id: 'exam-' + Date.now(),
-        title,
-        pattern,
-        prompt,
-        solution,
-        userAttempt: '',
-        trapNote: ''
-      };
-      courseState.exams.unshift(newObj);
-      saveAllCourses();
-      toggleAddExamForm();
-      selectedExamId = newObj.id;
-      initExamsView();
+      copyToClipboardSafe(buildExamSolutionJsonPrompt(promptText, solText));
       playSoundEffect('success');
-      showToast('Parcial guardado y listo en modo 1 ejercicio por vez.');
+      showToast('✓ Copiado: Prompt Solución → JSON. Pegalo en Gemini y luego usá "📥 Pegar JSON Solución".');
     }
 
-    function toggleFullOfficialSolution() {
-      playSoundEffect('click');
-      document.getElementById('exam-full-solution').classList.toggle('hidden');
-    }
-
-    function saveExamUserAttempt() {
+    function copyCurrentExamSolutionPrompt() {
       const ex = (courseState.exams || []).find(e => e.id === selectedExamId);
-      if (ex) {
-        ex.userAttempt = document.getElementById('exam-user-attempt').value;
+      if (!ex) {
+        showToast('Seleccioná un parcial primero.');
+        return;
+      }
+      const stepsSummary = examSteps.map((s, i) => `Pregunta ${i + 1}:\n${s.prompt}`).join('\n\n');
+      copyToClipboardSafe(buildExamSolutionJsonPrompt(stepsSummary || ex.prompt, ''));
+      playSoundEffect('success');
+      showToast('✓ Prompt de Solución JSON copiado para este parcial.');
+    }
+
+    function openInlineSolutionJsonPaste() {
+      const ex = (courseState.exams || []).find(e => e.id === selectedExamId);
+      if (!ex) return;
+      const box = document.getElementById('exam-step-solution-content');
+      box.innerHTML = `
+        <div class="space-y-2">
+          <p class="text-[11px] text-purple-300 font-bold">Pegá el JSON de soluciones de Gemini para acoplar todas las preguntas 1×1:</p>
+          <textarea id="inline-sol-json-ta" rows="6" placeholder='{"solutions": [{"stepIndex": 1, "correctIndex": 0, "solution": "..."}]}'
+            class="w-full bg-slate-950 border border-purple-500/40 rounded-xl p-2.5 font-mono text-xs text-emerald-200"></textarea>
+          <button type="button" onclick="applyInlineSolutionJson()"
+            class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
+            ✓ Aplicar Soluciones JSON a todo el Parcial
+          </button>
+        </div>
+      `;
+    }
+
+    function applyInlineSolutionJson() {
+      const ex = (courseState.exams || []).find(e => e.id === selectedExamId);
+      const ta = document.getElementById('inline-sol-json-ta');
+      if (!ex || !ta) return;
+      try {
+        const cleaned = ta.value.trim().replace(/^```json\s*/i, '').replace(/```\s*$/, '');
+        const parsed = JSON.parse(cleaned);
+        const list = Array.isArray(parsed) ? parsed : (parsed.solutions || parsed.steps || []);
+        if (!list.length) throw new Error('Sin soluciones');
+
+        if (!Array.isArray(ex.structuredSteps) || !ex.structuredSteps.length) {
+          ex.structuredSteps = examSteps.map(s => ({ ...s }));
+        }
+
+        list.forEach((item, idx) => {
+          const targetIdx = typeof item.stepIndex === 'number' ? item.stepIndex - 1 : idx;
+          if (ex.structuredSteps[targetIdx]) {
+            ex.structuredSteps[targetIdx].solution = item.solution || ex.structuredSteps[targetIdx].solution;
+            if (typeof item.correctIndex === 'number') {
+              ex.structuredSteps[targetIdx].correctIndex = item.correctIndex;
+            }
+          }
+        });
+
+        ex.solution = ex.structuredSteps.map((s, i) => `Pregunta ${i + 1}:\n${s.solution}`).join('\n\n');
         saveAllCourses();
+        examSteps = parseExamQuestions(ex.prompt, ex.solution, ex.structuredSteps);
+        renderCurrentExamStep();
+        playSoundEffect('fanfare');
+        showToast(`✓ ¡Soluciones JSON acopladas a ${list.length} pregunta(s)!`);
+      } catch (e) {
+        showToast('JSON inválido. Verificá que hayas copiado el bloque completo de Gemini.');
+      }
+    }
+
+    function applyPastedExamOrSolutionJson() {
+      const raw = document.getElementById('exam-json-paste-textarea')?.value.trim();
+      if (!raw) return;
+      try {
+        const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/, '');
+        const parsed = JSON.parse(cleaned);
+
+        if (examJsonPasteMode === 'solution') {
+          const list = Array.isArray(parsed) ? parsed : (parsed.solutions || parsed.steps || []);
+          const formatted = list.map((s, i) => `Pregunta ${s.stepIndex || (i + 1)}:\n${s.solution || ''}`).join('\n\n');
+          document.getElementById('new-exam-solution').value = formatted;
+          window._pendingExamSolutionsJson = list;
+          document.getElementById('exam-json-paste-panel').classList.add('hidden');
+          playSoundEffect('success');
+          showToast(`✓ ${list.length} solución(es) JSON listas. Ahora presioná "✓ Guardar Markdown Local (1×1)".`);
+          return;
+        }
+
+        const steps = Array.isArray(parsed) ? parsed : (parsed.steps || []);
+        if (!steps.length) {
+          showToast('El JSON no contiene preguntas en "steps".');
+          return;
+        }
+
+        if (Array.isArray(window._pendingExamSolutionsJson)) {
+          window._pendingExamSolutionsJson.forEach((solItem, idx) => {
+            const tIdx = typeof solItem.stepIndex === 'number' ? solItem.stepIndex - 1 : idx;
+            if (steps[tIdx]) {
+              steps[tIdx].solution = solItem.solution || steps[tIdx].solution;
+              if (typeof solItem.correctIndex === 'number') steps[tIdx].correctIndex = solItem.correctIndex;
+            }
+          });
+          window._pendingExamSolutionsJson = null;
+        }
+
+        const title = parsed.title || document.getElementById('new-exam-title').value.trim() || `Parcial ${new Date().toLocaleDateString('es-UY')}`;
+        const pattern = parsed.pattern || document.getElementById('new-exam-pattern').value.trim();
+        const fullPrompt = steps.map((s, i) => `Pregunta ${i + 1}:\n${s.prompt}`).join('\n\n');
+        const fullSol = steps.map((s, i) => `Pregunta ${i + 1}:\n${s.solution || ''}`).join('\n\n');
+
+        const newObj = {
+          id: 'exam-' + Date.now(),
+          title,
+          pattern,
+          prompt: fullPrompt,
+          solution: fullSol,
+          structuredSteps: steps,
+          userAttempt: '',
+          trapNote: ''
+        };
+
+        courseState.exams.unshift(newObj);
+        saveAllCourses();
+        document.getElementById('exam-json-paste-panel').classList.add('hidden');
+        toggleAddExamForm();
+        selectedExamId = newObj.id;
+        initExamsView();
+        playSoundEffect('fanfare');
+        showToast(`✓ ¡Parcial cargado en modo 1×1 con ${steps.length} pregunta(s)!`);
+      } catch (e) {
+        showToast('Error al leer el JSON. Asegurate de pegar el JSON completo de Gemini.');
       }
     }
 
@@ -3024,49 +3214,99 @@ ${text}`;
       }
     }
 
-    // -----------------------------------------------------------
-    // 9. POMODORO EN SEGUNDO PLANO + CAMPANA + BITÁCORA
-    // -----------------------------------------------------------
-    let pomoDurationMins = (appSettings.pomoFavorites && appSettings.pomoFavorites[0]) || 25;
-    let pomoSecondsLeft = pomoDurationMins * 60;
-    let pomoRunning = false;
-    let pomoInterval = null;
-    let pomoIsBreak = false;
-    let pomoCycleCount = Number(localStorage.getItem('fcea_pomo_cycles') || 0);
-    let pomoLogs = JSON.parse(localStorage.getItem('fcea_pomo_logs') || '[]');
-
-    function getRecommendedBreakMins(studyMins, cycleAfterComplete) {
-      const isLong = cycleAfterComplete > 0 && cycleAfterComplete % 4 === 0;
-      if (studyMins <= 30) {
-        return isLong ? (appSettings.breakLe30Long || 15) : (appSettings.breakLe30Short || 5);
+    function saveNewExam() {
+      const title = document.getElementById('new-exam-title').value.trim() || `Parcial ${new Date().toLocaleDateString('es-UY')}`;
+      const pattern = document.getElementById('new-exam-pattern').value.trim();
+      const prompt = document.getElementById('new-exam-prompt').value.trim();
+      const solution = document.getElementById('new-exam-solution').value.trim();
+      if (!prompt) {
+        showToast('Cargá o pegá primero la letra del parcial.');
+        return;
       }
-      return isLong ? (appSettings.breakGt30Long || 30) : (appSettings.breakGt30Short || 10);
+      const steps = parseExamQuestions(prompt, solution, null);
+      const newObj = {
+        id: 'exam-' + Date.now(),
+        title,
+        pattern,
+        prompt,
+        solution,
+        structuredSteps: steps,
+        userAttempt: '',
+        trapNote: ''
+      };
+      courseState.exams.unshift(newObj);
+      saveAllCourses();
+      toggleAddExamForm();
+      selectedExamId = newObj.id;
+      initExamsView();
+      playSoundEffect('success');
+      showToast(`✓ Parcial guardado en modo 1×1 (${steps.length} pregunta(s)).`);
+    }
+
+    function saveExamUserAttempt() {
+      const ex = (courseState.exams || []).find(e => e.id === selectedExamId);
+      if (ex) {
+        ex.userAttempt = document.getElementById('exam-user-attempt').value;
+        saveAllCourses();
+      }
+    }
+
+    function toggleFullOfficialSolution() {
+      playSoundEffect('click');
+      const el = document.getElementById('exam-full-solution');
+      if (el) el.classList.toggle('hidden');
+    }
+
+    // -----------------------------------------------------------
+    // 9. TEMPORIZADOR POMODORO Y BITÁCORA OBLIGATORIA
+    // -----------------------------------------------------------
+    let pomoLogs = [];
+    try {
+      pomoLogs = JSON.parse(localStorage.getItem('fcea_pomo_logs') || '[]');
+    } catch (e) {
+      pomoLogs = [];
+    }
+
+    let pomoSelectedMins = 25;
+    let pomoSecondsLeft = 25 * 60;
+    let pomoEndTime = null;
+    let pomoIsBreak = false;
+    let pomoCycleCount = 0;
+    let pomoInterval = null;
+    let pomoRunning = false;
+
+    function getPomodoroBreakDurations(studyMins) {
+      if (studyMins <= 30) {
+        return { short: appSettings.breakLe30Short || 5, long: appSettings.breakLe30Long || 15 };
+      }
+      return { short: appSettings.breakGt30Short || 10, long: appSettings.breakGt30Long || 30 };
     }
 
     function renderPomodoroUI() {
       const formatted = formatClock(pomoSecondsLeft);
       const pillTime = document.getElementById('pomo-pill-time');
       const popDisp = document.getElementById('pomo-popover-display');
-      const cycBadge = document.getElementById('pomo-cycle-badge');
-      const popCyc = document.getElementById('pomo-popover-cycles');
+      const pillIcon = document.getElementById('pomo-pill-icon');
       const modeLbl = document.getElementById('pomo-mode-label');
-      const hintLbl = document.getElementById('pomo-break-hint');
+      const breakHint = document.getElementById('pomo-break-hint');
+      const cycleBadge = document.getElementById('pomo-cycle-badge');
+      const popCycles = document.getElementById('pomo-popover-cycles');
+      const favCont = document.getElementById('pomo-fav-buttons');
 
       if (pillTime) pillTime.textContent = formatted;
       if (popDisp) popDisp.textContent = formatted;
-      if (cycBadge) cycBadge.textContent = `${pomoCycleCount % 4}/4`;
-      if (popCyc) popCyc.textContent = `${pomoCycleCount % 4} de 4`;
-      if (modeLbl) modeLbl.textContent = pomoIsBreak ? '☕ Tiempo de Descanso' : '🍅 Bloque de Estudio';
+      if (pillIcon) pillIcon.textContent = pomoIsBreak ? '☕' : '🍅';
+      if (modeLbl) modeLbl.textContent = pomoIsBreak ? 'Descanso Activo' : `Bloque de Estudio (${pomoSelectedMins}m)`;
+      if (cycleBadge) cycleBadge.textContent = `${pomoCycleCount}/4`;
+      if (popCycles) popCycles.textContent = `${pomoCycleCount} de 4`;
 
-      const sB = pomoDurationMins <= 30 ? appSettings.breakLe30Short : appSettings.breakGt30Short;
-      const lB = pomoDurationMins <= 30 ? appSettings.breakLe30Long : appSettings.breakGt30Long;
-      if (hintLbl) hintLbl.textContent = `Descanso: ${sB}m corto / ${lB}m largo (4.º ciclo)`;
+      const brk = getPomodoroBreakDurations(pomoSelectedMins);
+      if (breakHint) breakHint.textContent = `Descanso: ${brk.short}m corto / ${brk.long}m largo`;
 
-      const favCont = document.getElementById('pomo-fav-buttons');
       if (favCont) {
         favCont.innerHTML = (appSettings.pomoFavorites || [25, 45, 60]).map(m => `
-          <button type="button" onclick="selectPomodoroDuration(${m})"
-            class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono font-bold text-rose-200 cursor-pointer">
+          <button type="button" onclick="selectPomodoroPreset(${m})"
+            class="py-1.5 rounded-lg text-xs font-mono font-bold border transition cursor-pointer ${!pomoIsBreak && pomoSelectedMins === m ? 'bg-rose-500/25 border-rose-500/50 text-rose-200' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'}">
             ${m}m
           </button>
         `).join('');
@@ -3080,109 +3320,125 @@ ${text}`;
       if (dd) dd.classList.add('hidden');
       const pop = document.getElementById('pomodoro-popover');
       if (pop) pop.classList.toggle('hidden');
+    }
+
+    function selectPomodoroPreset(mins) {
+      playSoundEffect('click');
+      pausePomodoroTimer();
+      pomoIsBreak = false;
+      pomoSelectedMins = Math.max(1, Number(mins) || 25);
+      pomoSecondsLeft = pomoSelectedMins * 60;
+      pomoEndTime = null;
       renderPomodoroUI();
     }
 
-    function selectPomodoroDuration(mins) {
-      playSoundEffect('click');
-      clearInterval(pomoInterval);
-      pomoRunning = false;
-      pomoIsBreak = false;
-      pomoDurationMins = mins;
-      pomoSecondsLeft = mins * 60;
-      const startBtn = document.getElementById('pomo-start-btn');
-      if (startBtn) startBtn.textContent = '▶ Iniciar';
+    function syncPomodoroTick() {
+      if (!pomoRunning || !pomoEndTime) return;
+      const remaining = Math.max(0, Math.ceil((pomoEndTime - Date.now()) / 1000));
+      pomoSecondsLeft = remaining;
       renderPomodoroUI();
+      if (remaining <= 0) {
+        onPomodoroPhaseComplete();
+      }
     }
 
     function togglePomodoroTimer() {
       playSoundEffect('click');
-      const startBtn = document.getElementById('pomo-start-btn');
       if (pomoRunning) {
-        pomoRunning = false;
-        clearInterval(pomoInterval);
-        if (startBtn) startBtn.textContent = '▶ Reanudar';
+        syncPomodoroTick();
+        pausePomodoroTimer();
       } else {
         pomoRunning = true;
-        if (startBtn) startBtn.textContent = '⏸ Pausar';
-        pomoInterval = setInterval(() => {
-          if (pomoSecondsLeft > 0) {
-            pomoSecondsLeft--;
-            renderPomodoroUI();
-          } else {
-            clearInterval(pomoInterval);
-            pomoRunning = false;
-            if (startBtn) startBtn.textContent = '▶ Iniciar';
-            onPomodoroComplete();
-          }
-        }, 1000);
+        pomoEndTime = Date.now() + (pomoSecondsLeft * 1000);
+        const btn = document.getElementById('pomo-start-btn');
+        if (btn) btn.textContent = '⏸ Pausar';
+        pomoInterval = setInterval(syncPomodoroTick, 500);
       }
+    }
+
+    function pausePomodoroTimer() {
+      pomoRunning = false;
+      pomoEndTime = null;
+      clearInterval(pomoInterval);
+      const btn = document.getElementById('pomo-start-btn');
+      if (btn) btn.textContent = '▶ Iniciar';
     }
 
     function resetPomodoroTimer() {
-      selectPomodoroDuration(pomoDurationMins);
+      playSoundEffect('click');
+      pausePomodoroTimer();
+      pomoIsBreak = false;
+      pomoSecondsLeft = pomoSelectedMins * 60;
+      pomoEndTime = null;
+      renderPomodoroUI();
     }
 
-    function onPomodoroComplete() {
-      if (pomoIsBreak) {
-        playSoundEffect('classroom_bell');
-        pomoIsBreak = false;
-        pomoSecondsLeft = pomoDurationMins * 60;
-        renderPomodoroUI();
-        showToast('🔔 Fin del descanso. ¡Listo para el siguiente bloque!');
-        return;
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        syncPomodoroTick();
+        syncExamTimerTick();
       }
+    });
 
-      pomoCycleCount++;
-      localStorage.setItem('fcea_pomo_cycles', pomoCycleCount);
-      const isFourth = pomoCycleCount % 4 === 0;
-      playSoundEffect(isFourth ? 'celebration_4' : 'classroom_bell');
-
-      const nextBreak = getRecommendedBreakMins(pomoDurationMins, pomoCycleCount);
-      document.getElementById('pomo-next-break-mins').textContent = nextBreak;
-      document.getElementById('pomo-modal-badge').textContent = isFourth
-        ? '🎉 ¡4.º Pomodoro Completado! (Descanso Largo)'
-        : `Bloque #${pomoCycleCount} Completado`;
-      document.getElementById('pomo-reflection-input').value = '';
-      document.getElementById('pomo-reflection-modal').classList.remove('hidden');
-      renderPomodoroUI();
+    function onPomodoroPhaseComplete() {
+      pausePomodoroTimer();
+      playSoundEffect('classroom_bell');
+      if (!pomoIsBreak) {
+        pomoCycleCount = (pomoCycleCount % 4) + 1;
+        if (pomoCycleCount === 4) playSoundEffect('celebration_4');
+        const brk = getPomodoroBreakDurations(pomoSelectedMins);
+        const nextBreakMins = pomoCycleCount === 4 ? brk.long : brk.short;
+        document.getElementById('pomo-modal-badge').textContent = `Bloque ${pomoCycleCount} de 4 completado`;
+        document.getElementById('pomo-next-break-mins').textContent = nextBreakMins;
+        document.getElementById('pomo-reflection-input').value = '';
+        document.getElementById('pomo-reflection-modal').classList.remove('hidden');
+      } else {
+        pomoIsBreak = false;
+        pomoSecondsLeft = pomoSelectedMins * 60;
+        pomoEndTime = null;
+        renderPomodoroUI();
+        showToast('☕ Descanso terminado. ¡Listo para el próximo bloque!');
+      }
     }
 
     function submitPomodoroReflection() {
       const note = document.getElementById('pomo-reflection-input').value.trim();
       if (!note) {
-        showToast('Escribí al menos 1 línea sobre lo que estudiaste antes de descansar.');
+        showToast('Escribí al menos una línea sobre lo que estudiaste antes de pasar al descanso.');
         return;
       }
       pomoLogs.unshift({
-        date: new Date().toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit' }),
+        id: 'pomo-' + Date.now(),
         course: activeCourse,
-        mins: pomoDurationMins,
-        note
+        duration: pomoSelectedMins,
+        note,
+        date: new Date().toLocaleDateString('es-UY')
       });
-      localStorage.setItem('fcea_pomo_logs', JSON.stringify(pomoLogs.slice(0, 40)));
+      localStorage.setItem('fcea_pomo_logs', JSON.stringify(pomoLogs));
       document.getElementById('pomo-reflection-modal').classList.add('hidden');
-      renderPomodoroLogs();
 
-      const nextBreak = getRecommendedBreakMins(pomoDurationMins, pomoCycleCount);
+      const brk = getPomodoroBreakDurations(pomoSelectedMins);
+      const nextBreakMins = pomoCycleCount === 4 ? brk.long : brk.short;
       pomoIsBreak = true;
-      pomoSecondsLeft = nextBreak * 60;
+      pomoSecondsLeft = nextBreakMins * 60;
+      pomoEndTime = null;
       renderPomodoroUI();
+      renderPomodoroLogs();
       togglePomodoroTimer();
     }
 
     function renderPomodoroLogs() {
       const list = document.getElementById('pomo-logs-list');
-      const countEl = document.getElementById('pomo-total-logs');
-      if (countEl) countEl.textContent = `${pomoLogs.length} bloque(s)`;
+      const totalEl = document.getElementById('pomo-total-logs');
       if (!list) return;
-
-      list.innerHTML = pomoLogs.length === 0
-        ? '<p class="text-xs text-slate-500">Todavía no registraste sesiones Pomodoro hoy.</p>'
-        : pomoLogs.map(l => `
-          <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 text-xs flex items-start justify-between gap-3">
+      const courseLogs = pomoLogs.filter(l => l.course === activeCourse);
+      if (totalEl) totalEl.textContent = `${courseLogs.length} bloque(s)`;
+      list.innerHTML = courseLogs.length === 0
+        ? '<p class="text-xs text-slate-500">Todavía no completaste bloques Pomodoro en esta materia.</p>'
+        : courseLogs.map(l => `
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800/80 flex items-start justify-between gap-3 text-xs">
             <div class="space-y-0.5">
-              <span class="font-mono text-[11px] text-rose-300 font-bold">[${escapeHtml(l.course)} · ${l.mins}m · ${escapeHtml(l.date)}]</span>
+              <span class="font-mono text-[11px] text-rose-300 font-bold">🍅 ${l.duration} min · ${escapeHtml(l.date)}</span>
               <p class="text-slate-200">${escapeHtml(l.note)}</p>
             </div>
           </div>
@@ -3190,64 +3446,76 @@ ${text}`;
     }
 
     // -----------------------------------------------------------
-    // 10. CALCULADORA FLOTANTE CONTABLE (ARRASTRABLE MOUSE/TOUCH)
+    // 10. CALCULADORA CONTABLE (NUMPAD LAPTOP + CELULAR + ESTÁTICA)
     // -----------------------------------------------------------
     function toggleCalculator() {
       playSoundEffect('click');
-      document.getElementById('floating-calc').classList.toggle('hidden');
+      const calc = document.getElementById('floating-calc');
+      calc.classList.toggle('hidden');
+      if (!calc.classList.contains('hidden')) {
+        const disp = document.getElementById('calc-display');
+        if (disp && window.innerWidth >= 768) disp.focus();
+      }
     }
 
     function initDraggableCalculator() {
-      const calc = document.getElementById('floating-calc');
-      const header = document.getElementById('calc-header');
-      if (!calc || !header) return;
+      // Captura global de NumPad y teclado numérico cuando la calculadora está visible
+      // y el usuario no está escribiendo dentro de otro input/textarea de la página.
+      document.addEventListener('keydown', e => {
+        const calc = document.getElementById('floating-calc');
+        if (!calc || calc.classList.contains('hidden')) return;
 
-      let dragging = false;
-      let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+        const activeEl = document.activeElement;
+        const isOtherInput = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT') && activeEl.id !== 'calc-display';
+        if (isOtherInput) return;
 
-      const onStart = (clientX, clientY) => {
-        dragging = true;
-        const rect = calc.getBoundingClientRect();
-        calc.style.right = 'auto';
-        calc.style.left = rect.left + 'px';
-        calc.style.top = rect.top + 'px';
-        startX = clientX;
-        startY = clientY;
-        origLeft = rect.left;
-        origTop = rect.top;
-      };
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          toggleCalculator();
+          return;
+        }
 
-      const onMove = (clientX, clientY) => {
-        if (!dragging) return;
-        const maxLeft = Math.max(8, window.innerWidth - calc.offsetWidth - 8);
-        const maxTop = Math.max(8, window.innerHeight - calc.offsetHeight - 8);
-        const nextLeft = Math.min(maxLeft, Math.max(8, origLeft + (clientX - startX)));
-        const nextTop = Math.min(maxTop, Math.max(8, origTop + (clientY - startY)));
-        calc.style.left = nextLeft + 'px';
-        calc.style.top = nextTop + 'px';
-      };
+        if (activeEl && activeEl.id === 'calc-display') return;
 
-      header.addEventListener('mousedown', e => {
-        if (e.target.closest('button')) return;
-        onStart(e.clientX, e.clientY);
+        const key = e.key === ',' ? '.' : e.key;
+        if (/^[0-9+\-*/.()]$/.test(key)) {
+          e.preventDefault();
+          appendCalc(key);
+        } else if (key === '%') {
+          e.preventDefault();
+          applyPercentCalc();
+        } else if (key === 'Enter' || key === '=') {
+          e.preventDefault();
+          evaluateCalc();
+        } else if (key === 'Backspace') {
+          e.preventDefault();
+          backspaceCalc();
+        } else if (key === 'Delete') {
+          e.preventDefault();
+          clearCalc();
+        }
       });
-      window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
-      window.addEventListener('mouseup', () => { dragging = false; });
-
-      header.addEventListener('touchstart', e => {
-        if (e.target.closest('button') || !e.touches[0]) return;
-        onStart(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
-      window.addEventListener('touchmove', e => {
-        if (dragging && e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
-      window.addEventListener('touchend', () => { dragging = false; });
     }
 
     function appendCalc(val) {
       playSoundEffect('click');
       const disp = document.getElementById('calc-display');
       disp.value += val;
+    }
+
+    function backspaceCalc() {
+      playSoundEffect('click');
+      const disp = document.getElementById('calc-display');
+      disp.value = disp.value.slice(0, -1);
+    }
+
+    function applyPercentCalc() {
+      playSoundEffect('click');
+      const disp = document.getElementById('calc-display');
+      const expr = disp.value.trim();
+      if (!expr) return;
+      // Convierte el último número ingresado en porcentaje (ej. 1000*22% -> 1000*(22/100) o 25% -> (25/100))
+      disp.value = expr.replace(/(\d+(?:\.\d+)?)$/, '($1/100)');
     }
 
     function clearCalc() {
@@ -3257,16 +3525,13 @@ ${text}`;
 
     function evaluateCalc() {
       const disp = document.getElementById('calc-display');
-      const expr = disp.value.trim();
+      const expr = disp.value.trim().replace(/,/g, '.');
       if (!expr) return;
       try {
         const sanitized = expr.replace(/[^0-9+\-*/().]/g, '');
         const res = Function('"use strict";return (' + sanitized + ')')();
         if (typeof res === 'number' && isFinite(res)) {
           const rounded = Math.round(res * 100) / 100;
-          const tape = document.getElementById('calc-tape');
-          tape.innerHTML += `<div>${escapeHtml(expr)} = <strong class="text-emerald-300">${rounded}</strong></div>`;
-          tape.scrollTop = tape.scrollHeight;
           disp.value = rounded;
           playSoundEffect('success');
         }
