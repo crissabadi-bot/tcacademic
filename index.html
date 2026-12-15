@@ -1158,6 +1158,40 @@
             eli5: 'Es como el borrador gigante de un contador antes de pasar en limpio el cierre del año: te deja ver todas las cuentas juntas y comprobar que todo cuadre.'
           }
         ],
+        unitSummaries: [
+          {
+            id: 'sum-u7-def',
+            unit: 'Unidad 7 · Marco Conceptual',
+            overview: 'Establece los supuestos fundamentales (Base de lo Devengado y Empresa en Marcha) que gobiernan cuándo se reconocen ingresos, costos y gastos en los Estados Financieros.',
+            sections: [
+              {
+                heading: '1. Base de lo Devengado vs. Percibido',
+                formal: 'Los hechos económicos se registran en el período en que ocurren y se generan los derechos u obligaciones, con independencia del flujo financiero de cobros o pagos.',
+                eli5: 'La contabilidad mira el calendario de cuándo pasó el servicio o la entrega, no el día en que entró o salió plata de la caja.',
+                examTips: ['No confundir fecha de pago/factura con período de prestación del servicio.']
+              }
+            ]
+          },
+          {
+            id: 'sum-u9-def',
+            unit: 'Unidad 9 · Hoja de Trabajo',
+            overview: 'Herramienta extracontable de cierre que integra balancete, ajustes y saldos ajustados para determinar el Resultado del Ejercicio y preparar los asientos finales.',
+            sections: [
+              {
+                heading: '1. Estructura y Clasificación de Saldos Ajustados',
+                formal: 'Cada cuenta ajustada se traslada "sí y solo sí" a una de cuatro columnas: Pérdidas, Ganancias, Activo o Pasivo y Patrimonio.',
+                eli5: 'Es una planilla gigante donde cada cuenta cae en una sola caja: o fue resultado del año (ganancia/pérdida) o es algo que tenés/debés al cierre (activo/pasivo/patrimonio).',
+                examTips: ['La Hoja de Trabajo no sustituye al Libro Diario: los ajustes deben registrarse formalmente.']
+              },
+              {
+                heading: '2. Los 3 Asientos de Resultados y Cuenta Puente',
+                formal: 'Se cierran pérdidas y ganancias contra la cuenta puente "Pérdidas y Ganancias", transfiriendo su saldo neto a la cuenta patrimonial "Resultado del ejercicio".',
+                eli5: 'Vacías todas las cuentas de resultados en una bolsa temporal ("Pérdidas y Ganancias") y el resultado final lo guardás en el Patrimonio.',
+                examTips: ['"Pérdidas y Ganancias" siempre queda con saldo cero tras el tercer asiento.']
+              }
+            ]
+          }
+        ],
         formulas: [
           {
             id: 'fm-def-1',
@@ -1370,6 +1404,7 @@
       courseState = allCourses[code];
       courseState.exercises = courseState.exercises || [];
       courseState.theoryNotes = courseState.theoryNotes || [];
+      courseState.unitSummaries = courseState.unitSummaries || [];
       courseState.formulas = courseState.formulas || [];
       courseState.exams = courseState.exams || [];
       courseState.accounts = courseState.accounts || [];
@@ -2192,12 +2227,45 @@
         return;
       }
       window._lastExtractedMarkdown = text;
-      const prompt = `Actuá como docente titular de ${courseState.name} (${activeCourse} - FCEA UdelaR). Analizá el material estructurado en Markdown adjunto y devolveme ÚNICAMENTE un JSON válido (sin texto extra fuera del bloque) con esta estructura exacta:
+      const prompt = `Actuá como docente titular de ${courseState.name} (${activeCourse} - FCEA UdelaR). Analizá el material estructurado en Markdown adjunto y devolveme ÚNICAMENTE un JSON válido (sin texto extra fuera del bloque JSON) con esta estructura exacta:
 {
+  "unitSummaries": [
+    {
+      "id": "sum-u8",
+      "unit": "Unidad X · Nombre Completo de la Unidad",
+      "overview": "Síntesis panorámica de 2-3 líneas sobre qué resuelve esta unidad en la contabilidad.",
+      "sections": [
+        {
+          "heading": "1. Título del Tema o Subtema Jerarquizado",
+          "formal": "Explicación estructurada y rigurosa según criterio de cátedra FCEA (con reglas, cuentas intervinientes y criterios de exposición).",
+          "eli5": "Explicación intuitiva en lenguaje cotidiano (ELI5) con una analogía o ejemplo práctico fácil de visualizar.",
+          "examTips": ["Trampa típica de parcial o regla clave a no olvidar"]
+        }
+      ]
+    }
+  ],
+  "theoryNotes": [
+    {
+      "id": "th-1",
+      "unit": "Unidad X · Nombre Completo de la Unidad",
+      "title": "Título puntual del concepto o criterio",
+      "formal": "Definición técnica concisa (2 a 4 líneas) para repaso rápido.",
+      "eli5": "Explicación simple en palabras cotidianas."
+    }
+  ],
+  "formulas": [
+    {
+      "id": "fm-1",
+      "unit": "Unidad X · Nombre Completo de la Unidad",
+      "title": "Nombre del cálculo o fórmula",
+      "equation": "Variable = Expresión matemática clara",
+      "variables": ["Variable 1: qué incluye y qué excluye", "Variable 2: criterio temporal o impositivo"]
+    }
+  ],
   "exercises": [
     {
       "id": "ex-1",
-      "unit": "Unidad X · Nombre de la Unidad",
+      "unit": "Unidad X · Nombre Completo de la Unidad",
       "topic": "Unidad X · Tema específico",
       "type": "journal",
       "hint": "Pista conceptual breve para el estudiante",
@@ -2207,7 +2275,7 @@
     },
     {
       "id": "ex-2",
-      "unit": "Unidad X · Nombre de la Unidad",
+      "unit": "Unidad X · Nombre Completo de la Unidad",
       "topic": "Unidad X · Tema teórico",
       "type": "mc",
       "hint": "Criterio a recordar",
@@ -2216,32 +2284,15 @@
       "correctIndex": 1,
       "explanation": "Fundamento teórico de la opción correcta"
     }
-  ],
-  "theoryNotes": [
-    {
-      "id": "th-1",
-      "unit": "Unidad X · Nombre de la Unidad",
-      "title": "Título del concepto o criterio",
-      "formal": "Definición técnica rigurosa según cátedra FCEA (2 a 5 líneas)",
-      "eli5": "Explicación intuitiva en palabras simples con ejemplo cotidiano"
-    }
-  ],
-  "formulas": [
-    {
-      "id": "fm-1",
-      "unit": "Unidad X · Nombre de la Unidad",
-      "title": "Nombre del cálculo o fórmula",
-      "equation": "Variable = Expresión matemática clara",
-      "variables": ["Variable 1: qué incluye y qué excluye", "Variable 2: criterio temporal o impositivo"]
-    }
   ]
 }
 
-REGLAS DE EXHAUSTIVIDAD Y CLASIFICACIÓN POR UNIDAD:
-1) Identificá el número y nombre de la Unidad de cada fuente/encabezado (ej: "Unidad 8 · Ajustes por Balance", "Unidad 9 · Hoja de Trabajo") y completá SIEMPRE el campo "unit" en cada ejercicio, ficha teórica y fórmula.
-2) Extraé TODAS las fórmulas explícitas e implícitas del material (prorrateos, devengamientos, intereses, seguros a pagar/pagados por adelantado/a vencer, quitas, resultado del ejercicio).
-3) Generá 1 ficha teórica completa (con "formal" y "eli5") por cada concepto, clasificación o caso especial del documento, sin omitir las páginas finales.
-4) Generá entre 10 y 15 ejercicios variados cubriendo todos los ejemplos numéricos y casos del texto.
+REGLAS DE JERARQUIZACIÓN, EXHAUSTIVIDAD Y UNIDAD:
+1) UNIDAD OBLIGATORIA ("unit"): Identificá cada Unidad presente en el documento (ej: "Unidad 8 · Ajustes por Balance", "Unidad 9 · Hoja de Trabajo") y usá exactamente el mismo nombre de unidad en "unitSummaries", "theoryNotes", "formulas" y "exercises".
+2) RESUMEN JERARQUIZADO + ELI5 ("unitSummaries"): Por cada unidad del texto, armá un mapa jerárquico ordenado lógicamente (de lo general a lo particular y casos especiales) en "sections", completando en CADA tema su explicación de cátedra ("formal"), su versión intuitiva ("eli5") y sus alertas de parcial ("examTips").
+3) APARTADOS TEÓRICOS SEPARADOS ("theoryNotes"): Generá además tarjetas individuales por cada concepto, cuenta regularizadora o caso especial (8 a 14 fichas) para repaso rápido.
+4) FÓRMULAS ("formulas"): Extraé TODAS las fórmulas explícitas e implícitas (prorrateos, devengamientos, intereses, seguros a pagar / pagados por adelantado / a vencer, quitas concursales, resultado del ejercicio).
+5) PRÁCTICA ("exercises"): Generá entre 10 y 15 ejercicios variados (asientos "journal" y múltiple opción "mc") cubriendo todos los ejemplos del texto.
 
 MATERIAL FUENTE (MARKDOWN):
 ${text}`;
@@ -2250,13 +2301,43 @@ ${text}`;
       const status = document.getElementById('pdf-status-bar');
       if (status) {
         status.classList.remove('hidden');
-        status.textContent = '✓ Paso 2 listo: Prompt + Markdown copiados al portapapeles. Pegalo en Gemini Web y luego presioná "3️⃣ Pegar JSON de Gemini".';
+        status.textContent = '✓ Paso 2 listo: Prompt Completo (Resumen Jerarquizado + ELI5 + Fichas + Fórmulas + Sprints) copiado. Pegalo en Gemini Web.';
       }
-      showToast('✓ Copiado: Prompt + Markdown listos para pegar en Gemini.');
+      showToast('✓ Copiado: Prompt completo con Resumen Jerarquizado + ELI5.');
     }
 
     let selectedTheoryUnit = 'ALL';
     let selectedFormulaUnit = 'ALL';
+    let summaryGlobalEli5Mode = false;
+
+    function toggleSummaryGlobalEli5() {
+      playSoundEffect('click');
+      summaryGlobalEli5Mode = !summaryGlobalEli5Mode;
+      renderTheoryAndAccounts();
+    }
+
+    function toggleUnitSummaryAccordion(uid) {
+      playSoundEffect('click');
+      const body = document.getElementById(`unit-sum-body-${uid}`);
+      const arrow = document.getElementById(`unit-sum-arrow-${uid}`);
+      if (!body) return;
+      const isHidden = body.classList.toggle('hidden');
+      if (arrow) arrow.textContent = isHidden ? '▸ Expandir mapa' : '▾ Ocultar mapa';
+    }
+
+    function toggleSummarySectionEli5(secDomId) {
+      playSoundEffect('click');
+      const el = document.getElementById(`sum-sec-eli5-${secDomId}`);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function deleteUnitSummary(unitName) {
+      if (!courseState) return;
+      courseState.unitSummaries = (courseState.unitSummaries || []).filter(s => s.unit !== unitName);
+      saveAllCourses();
+      renderTheoryAndAccounts();
+      showToast('Resumen maestro eliminado.');
+    }
 
     function selectTheoryUnitFilter(unit) {
       playSoundEffect('click');
@@ -2280,11 +2361,103 @@ ${text}`;
       return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0], 'es', { numeric: true }));
     }
 
+    function findUnitSummary(unitName) {
+      const list = courseState?.unitSummaries || [];
+      const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+      const target = norm(unitName);
+      return list.find(s => norm(s.unit) === target || norm(s.unit).includes(target) || target.includes(norm(s.unit))) || null;
+    }
+
+    function renderUnitSummaryBox(unitName, unitIdx) {
+      const sum = findUnitSummary(unitName);
+      if (!sum || !Array.isArray(sum.sections) || !sum.sections.length) return '';
+      const uid = `u-${unitIdx}`;
+      return `
+        <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/35 border border-indigo-500/35 rounded-2xl p-4 sm:p-5 space-y-3 shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-500/40 text-indigo-200 font-mono text-[11px] font-bold">🧭 Resumen Maestro Jerarquizado</span>
+              <span class="text-[11px] font-mono text-slate-400">${sum.sections.length} tema(s)</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="toggleSummaryGlobalEli5()"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${summaryGlobalEli5Mode ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-amber-500/15 text-amber-300 border-amber-500/35 hover:bg-amber-500/25'}">
+                ${summaryGlobalEli5Mode ? '💡 ELI5 Activado en Todo' : '💡 Ver Todo en ELI5'}
+              </button>
+              <button type="button" id="unit-sum-arrow-${uid}" onclick="toggleUnitSummaryAccordion('${uid}')"
+                class="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300 cursor-pointer">
+                ▾ Ocultar mapa
+              </button>
+              <button type="button" onclick="deleteUnitSummary('${escapeHtml(sum.unit).replace(/'/g, "\\'")}')" title="Quitar resumen maestro"
+                class="px-2 py-1 rounded-lg bg-slate-950 hover:bg-rose-950/50 border border-slate-800 text-slate-500 hover:text-rose-300 text-[11px] cursor-pointer">
+                ✕
+              </button>
+            </div>
+          </div>
+
+          ${sum.overview ? `<p class="text-xs sm:text-sm text-indigo-100/90 leading-relaxed bg-slate-950/60 border border-slate-800/80 rounded-xl px-3.5 py-2.5">${escapeHtml(sum.overview)}</p>` : ''}
+
+          <div id="unit-sum-body-${uid}" class="space-y-2.5 pt-1">
+            ${sum.sections.map((sec, sIdx) => {
+              const secDomId = `${uid}-s-${sIdx}`;
+              const hasEli5 = Boolean(sec.eli5 && sec.eli5.trim());
+              const tips = Array.isArray(sec.examTips) ? sec.examTips.filter(Boolean) : [];
+              return `
+                <details ${sIdx === 0 ? 'open' : ''} class="group bg-slate-950/85 border border-slate-800 open:border-indigo-500/40 rounded-xl overflow-hidden transition">
+                  <summary class="list-none px-4 py-3 flex items-center justify-between gap-2 cursor-pointer select-none hover:bg-slate-900/80">
+                    <span class="font-serif text-xs sm:text-sm font-bold text-white group-open:text-indigo-200">${escapeHtml(sec.heading || `Tema ${sIdx + 1}`)}</span>
+                    <div class="flex items-center gap-2 shrink-0">
+                      ${hasEli5 ? `<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-mono text-[10px] font-bold">💡 ELI5</span>` : ''}
+                      <span class="text-xs text-slate-500 group-open:rotate-180 transition-transform">▾</span>
+                    </div>
+                  </summary>
+                  <div class="px-4 pb-4 pt-1 border-t border-slate-800/70 space-y-2.5">
+                    <div class="text-xs sm:text-sm text-slate-300 leading-relaxed space-y-1.5">
+                      ${renderAcademicSyntax(sec.formal || '')}
+                    </div>
+                    ${hasEli5 ? `
+                      <div class="pt-0.5">
+                        ${!summaryGlobalEli5Mode ? `<button type="button" onclick="toggleSummarySectionEli5('${secDomId}')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-[11px] font-bold cursor-pointer mb-2">💡 Explicación ELI5 de este tema</button>` : ''}
+                        <div id="sum-sec-eli5-${secDomId}" class="${summaryGlobalEli5Mode ? '' : 'hidden'} p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
+                          <strong class="block text-amber-300 mb-0.5">En criollo (ELI5):</strong>
+                          ${escapeHtml(sec.eli5)}
+                        </div>
+                      </div>
+                    ` : ''}
+                    ${tips.length ? `
+                      <div class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-[11px] text-rose-200 space-y-1">
+                        <strong class="font-mono uppercase tracking-wider text-rose-300 block">🎯 Clave de Parcial:</strong>
+                        <ul class="list-disc pl-4 space-y-0.5">
+                          ${tips.map(t => `<li>${escapeHtml(t)}</li>`).join('')}
+                        </ul>
+                      </div>
+                    ` : ''}
+                  </div>
+                </details>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
     function renderTheoryAndAccounts() {
       if (!courseState) return;
       const query = (document.getElementById('theory-search')?.value || '').toLowerCase().trim();
       const allNotes = courseState.theoryNotes || [];
-      const allGrouped = groupItemsByUnit(allNotes, 'Unidad General');
+      const allSummaries = courseState.unitSummaries || [];
+
+      const unitMap = new Map();
+      allSummaries.forEach(s => {
+        const u = (s.unit && String(s.unit).trim()) || 'Unidad General';
+        if (!unitMap.has(u)) unitMap.set(u, []);
+      });
+      allNotes.forEach(n => {
+        const u = (n.unit && String(n.unit).trim()) || inferUnitFromContent(n, 'Unidad General');
+        if (!unitMap.has(u)) unitMap.set(u, []);
+        unitMap.get(u).push(n);
+      });
+      const allGrouped = Array.from(unitMap.entries()).sort((a, b) => a[0].localeCompare(b[0], 'es', { numeric: true }));
 
       const tabsEl = document.getElementById('theory-unit-tabs');
       if (tabsEl) {
@@ -2304,51 +2477,68 @@ ${text}`;
 
       const grid = document.getElementById('theory-cards-grid');
       if (grid) {
-        const notes = allNotes.filter(n => {
-          const u = (n.unit && String(n.unit).trim()) || inferUnitFromContent(n, 'Unidad General');
-          if (selectedTheoryUnit !== 'ALL' && u !== selectedTheoryUnit) return false;
-          if (!query) return true;
-          return (
-            u.toLowerCase().includes(query) ||
-            (n.title || '').toLowerCase().includes(query) ||
-            (n.formal || '').toLowerCase().includes(query) ||
-            (n.eli5 || '').toLowerCase().includes(query)
-          );
-        });
+        const visibleUnits = allGrouped.filter(([u]) => selectedTheoryUnit === 'ALL' || u === selectedTheoryUnit);
 
-        const groupedFiltered = groupItemsByUnit(notes, 'Unidad General');
-        grid.innerHTML = groupedFiltered.length === 0
-          ? '<p class="text-xs text-slate-500 py-6 text-center">No se encontraron fichas teóricas para este filtro.</p>'
-          : groupedFiltered.map(([unitName, unitNotes]) => `
-            <div class="space-y-3">
+        const renderedUnits = visibleUnits.map(([unitName, rawUnitNotes], unitIdx) => {
+          const sum = findUnitSummary(unitName);
+          const summaryMatches = !query || (sum && (
+            unitName.toLowerCase().includes(query) ||
+            (sum.overview || '').toLowerCase().includes(query) ||
+            (sum.sections || []).some(s => (s.heading || '').toLowerCase().includes(query) || (s.formal || '').toLowerCase().includes(query) || (s.eli5 || '').toLowerCase().includes(query))
+          ));
+
+          const unitNotes = rawUnitNotes.filter(n => {
+            if (!query) return true;
+            return (
+              unitName.toLowerCase().includes(query) ||
+              (n.title || '').toLowerCase().includes(query) ||
+              (n.formal || '').toLowerCase().includes(query) ||
+              (n.eli5 || '').toLowerCase().includes(query)
+            );
+          });
+
+          if (!unitNotes.length && (!sum || !summaryMatches)) return '';
+
+          return `
+            <div class="space-y-4">
               <div class="flex items-center justify-between border-b border-sky-500/30 pb-2">
                 <div class="flex items-center gap-2">
                   <span class="px-2.5 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-300 font-mono text-xs font-bold">📚 ${escapeHtml(unitName)}</span>
-                  <span class="text-xs font-mono text-slate-500">${unitNotes.length} ficha(s)</span>
+                  <span class="text-xs font-mono text-slate-500">${unitNotes.length} apartado(s)</span>
                 </div>
               </div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                ${unitNotes.map(n => `
-                  <div class="bg-slate-900/95 border border-slate-800 hover:border-sky-500/40 card-glow rounded-2xl p-5 space-y-3">
-                    <div class="flex items-start justify-between gap-2">
-                      <h3 class="font-serif text-base font-bold text-white">${escapeHtml(n.title)}</h3>
-                      <div class="flex items-center gap-1.5 shrink-0">
-                        ${n.eli5 ? `<button type="button" onclick="toggleEli5Card('${escapeHtml(n.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold cursor-pointer">💡 ELI5</button>` : ''}
-                        <button type="button" onclick="deleteTheoryCard('${escapeHtml(n.id)}')" title="Eliminar ficha" class="px-2 py-1 rounded-lg bg-slate-950 hover:bg-rose-950/50 border border-slate-800 text-slate-500 hover:text-rose-300 text-[11px] cursor-pointer">✕</button>
+
+              ${renderUnitSummaryBox(unitName, unitIdx)}
+
+              ${unitNotes.length ? `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  ${unitNotes.map(n => `
+                    <div class="bg-slate-900/95 border border-slate-800 hover:border-sky-500/40 card-glow rounded-2xl p-5 space-y-3">
+                      <div class="flex items-start justify-between gap-2">
+                        <h3 class="font-serif text-base font-bold text-white">${escapeHtml(n.title)}</h3>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          ${n.eli5 ? `<button type="button" onclick="toggleEli5Card('${escapeHtml(n.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold cursor-pointer">💡 ELI5</button>` : ''}
+                          <button type="button" onclick="deleteTheoryCard('${escapeHtml(n.id)}')" title="Eliminar ficha" class="px-2 py-1 rounded-lg bg-slate-950 hover:bg-rose-950/50 border border-slate-800 text-slate-500 hover:text-rose-300 text-[11px] cursor-pointer">✕</button>
+                        </div>
                       </div>
+                      <div class="space-y-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        ${renderAcademicSyntax(n.formal)}
+                      </div>
+                      ${n.eli5 ? `<div id="eli5-${escapeHtml(n.id)}" class="hidden p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
+                        <strong class="block text-amber-300 mb-1">En criollo (ELI5):</strong>
+                        ${escapeHtml(n.eli5)}
+                      </div>` : ''}
                     </div>
-                    <div class="space-y-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
-                      ${renderAcademicSyntax(n.formal)}
-                    </div>
-                    ${n.eli5 ? `<div id="eli5-${escapeHtml(n.id)}" class="hidden p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
-                      <strong class="block text-amber-300 mb-1">En criollo (ELI5):</strong>
-                      ${escapeHtml(n.eli5)}
-                    </div>` : ''}
-                  </div>
-                `).join('')}
-              </div>
+                  `).join('')}
+                </div>
+              ` : ''}
             </div>
-          `).join('');
+          `;
+        }).filter(Boolean);
+
+        grid.innerHTML = renderedUnits.length === 0
+          ? '<p class="text-xs text-slate-500 py-6 text-center">No se encontraron fichas teóricas o resúmenes para este filtro.</p>'
+          : renderedUnits.join('');
       }
 
       const accSection = document.getElementById('accounts-plan-section');
@@ -3634,8 +3824,27 @@ ${text}`;
         const normKey = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
         const existingExercises = new Set((courseState.exercises || []).map(e => normKey(e.prompt).slice(0, 90)));
         const existingTheoryMap = new Map((courseState.theoryNotes || []).map(t => [normKey(t.title), t]));
+        const existingSummaryMap = new Map((courseState.unitSummaries || []).map(s => [normKey(s.unit), s]));
         const existingFormulas = new Set((courseState.formulas || []).map(f => normKey(f.title)));
         const existingAccounts = new Set((courseState.accounts || []).map(a => normKey(a)));
+
+        if (Array.isArray(data.unitSummaries)) {
+          data.unitSummaries.forEach(us => {
+            if (!us.unit || !Array.isArray(us.sections) || !us.sections.length) return;
+            const uKey = normKey(us.unit);
+            if (existingSummaryMap.has(uKey)) {
+              const prev = existingSummaryMap.get(uKey);
+              prev.overview = us.overview || prev.overview;
+              prev.sections = us.sections;
+              updated++;
+            } else {
+              us.id = us.id || ('sum-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+              courseState.unitSummaries.push(us);
+              existingSummaryMap.set(uKey, us);
+              added++;
+            }
+          });
+        }
 
         if (Array.isArray(data.exercises)) {
           data.exercises.forEach(ex => {
