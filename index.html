@@ -307,10 +307,16 @@
           <h2 id="hub-subject-title" class="font-serif text-xl sm:text-2xl font-bold text-white">Conceptos Contables</h2>
           <p id="hub-subject-stats" class="text-xs text-slate-400">Racha actual: 0 · Ejercicios pendientes: 0</p>
         </div>
-        <button type="button" onmouseenter="playSoundEffect('hover')" onclick="navigateTo('home')"
-          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition cursor-pointer self-start sm:self-center">
-          🌌 Cambiar materia
-        </button>
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+          <button type="button" id="hub-review-failed-btn" onclick="navigateTo('sprints'); startFailedReviewSprint();"
+            class="hidden px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-bold text-rose-200 transition cursor-pointer">
+            🎯 Repasar fallados (<span id="hub-failed-count">0</span>)
+          </button>
+          <button type="button" onmouseenter="playSoundEffect('hover')" onclick="navigateTo('home')"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition cursor-pointer">
+            🌌 Cambiar materia
+          </button>
+        </div>
       </div>
 
       <!-- 4 Módulos Operativos -->
@@ -611,8 +617,14 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex-1 min-w-[210px]">
             <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1">Parcial / Revisión Seleccionada</label>
-            <select id="exam-selector" onchange="selectExam(this.value)"
-              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:border-purple-500"></select>
+            <div class="flex items-center gap-2">
+              <select id="exam-selector" onchange="selectExam(this.value)"
+                class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:border-purple-500"></select>
+              <button type="button" id="btn-delete-exam" onclick="deleteSelectedExam()" title="Eliminar parcial seleccionado"
+                class="hidden px-2.5 py-2 rounded-xl bg-slate-950 hover:bg-rose-950/50 border border-slate-800 hover:border-rose-500/40 text-xs text-slate-400 hover:text-rose-300 transition cursor-pointer">
+                🗑️
+              </button>
+            </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -749,7 +761,7 @@
 
             <div id="exam-step-numeric" class="hidden space-y-2 pt-2">
               <label class="block text-xs font-bold text-amber-300">Tu resultado numérico ($ / unidades):</label>
-              <input type="text" id="exam-step-numeric-input" placeholder="Ej: 1.500"
+              <input type="text" id="exam-step-numeric-input" oninput="saveCurrentExamStepAnswer()" placeholder="Ej: 1.500"
                 class="w-full sm:w-64 bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 font-mono text-sm text-white focus:outline-none focus:border-emerald-500" />
             </div>
 
@@ -937,8 +949,14 @@
           <label class="block text-xs font-bold text-amber-300">✨ Gemini API Key (Opcional · Google AI Studio)</label>
           <span id="gemini-key-status" class="text-[10px] font-mono text-slate-400">No configurada</span>
         </div>
-        <input type="password" id="opt-gemini-api-key" placeholder="AIzaSy... (se guarda solo localmente en tu dispositivo)"
-          class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs font-mono text-emerald-300 focus:outline-none focus:border-amber-500" />
+        <div class="flex items-center gap-2">
+          <input type="password" id="opt-gemini-api-key" placeholder="AIzaSy... (se guarda solo localmente en tu dispositivo)"
+            class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs font-mono text-emerald-300 focus:outline-none focus:border-amber-500" />
+          <button type="button" onclick="clearGeminiApiKey()" title="Borrar API Key de este dispositivo"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-500/40 text-xs font-bold text-rose-300 cursor-pointer">
+            Borrar
+          </button>
+        </div>
         <p class="text-[11px] text-slate-400 leading-relaxed">
           Habilita: separación automática de parciales + soluciones, generación directa de Sprints/ELI5 desde PDFs, explicación de errores y lectura de cuadernola manuscrita.
         </p>
@@ -1666,6 +1684,13 @@
       document.getElementById('hub-subject-stats').textContent =
         `Racha actual: ${courseState.streak || 0} · Ejercicios pendientes de repaso (M): ${failedLen}`;
 
+      const hubFailedBtn = document.getElementById('hub-review-failed-btn');
+      const hubFailedCount = document.getElementById('hub-failed-count');
+      if (hubFailedBtn && hubFailedCount) {
+        hubFailedCount.textContent = failedLen;
+        hubFailedBtn.classList.toggle('hidden', failedLen === 0);
+      }
+
       document.getElementById('hub-card-sprints-badge').textContent = `${(courseState.exercises || []).length} ej.`;
       document.getElementById('hub-card-theory-badge').textContent = `${(courseState.theoryNotes || []).length} fichas`;
       document.getElementById('hub-card-formulas-badge').textContent = `${(courseState.formulas || []).length} fórmulas`;
@@ -1879,10 +1904,16 @@
           return;
         }
         userSummary = rows.map(r => `${r.account} (Debe: ${r.debe}, Haber: ${r.haber})`).join(' | ');
+        const normalizeAcc = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
         const expected = ex.expectedRows || [];
-        isCorrect = expected.length === rows.length && expected.every(exp =>
-          rows.some(r => r.account.toLowerCase().includes(exp.account.toLowerCase()) && Math.abs(r.debe - exp.debe) < 1 && Math.abs(r.haber - exp.haber) < 1)
-        );
+        isCorrect = expected.length === rows.length && expected.every(exp => {
+          const expNorm = normalizeAcc(exp.account);
+          return rows.some(r => {
+            const rowNorm = normalizeAcc(r.account);
+            const accMatches = rowNorm === expNorm || (rowNorm.length >= 5 && expNorm.length >= 5 && (rowNorm.includes(expNorm) || expNorm.includes(rowNorm)));
+            return accMatches && Math.abs(r.debe - exp.debe) < 1 && Math.abs(r.haber - exp.haber) < 1;
+          });
+        });
       }
 
       sprintResults[sprintStepIndex] = isCorrect ? 'B' : 'M';
@@ -2075,7 +2106,10 @@
             <div class="bg-slate-900/95 border border-slate-800 hover:border-sky-500/40 card-glow rounded-2xl p-5 space-y-3">
               <div class="flex items-start justify-between gap-2">
                 <h3 class="font-serif text-base font-bold text-white">${escapeHtml(n.title)}</h3>
-                ${n.eli5 ? `<button type="button" onclick="toggleEli5Card('${escapeHtml(n.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold shrink-0 cursor-pointer">💡 ELI5</button>` : ''}
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${n.eli5 ? `<button type="button" onclick="toggleEli5Card('${escapeHtml(n.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold cursor-pointer">💡 ELI5</button>` : ''}
+                  <button type="button" onclick="deleteTheoryCard('${escapeHtml(n.id)}')" title="Eliminar ficha" class="px-2 py-1 rounded-lg bg-slate-950 hover:bg-rose-950/50 border border-slate-800 text-slate-500 hover:text-rose-300 text-[11px] cursor-pointer">✕</button>
+                </div>
               </div>
               <div class="space-y-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
                 ${renderAcademicSyntax(n.formal)}
@@ -2244,7 +2278,10 @@
         ? '<p class="text-xs text-slate-500 col-span-full py-6 text-center">No hay fórmulas cargadas en esta materia todavía.</p>'
         : formulas.map(f => `
           <div class="bg-slate-900/95 border border-slate-800 hover:border-amber-500/40 card-glow rounded-2xl p-5 space-y-3">
-            <h3 class="font-serif text-base font-bold text-amber-300">${escapeHtml(f.title)}</h3>
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-serif text-base font-bold text-amber-300">${escapeHtml(f.title)}</h3>
+              <button type="button" onclick="deleteFormula('${escapeHtml(f.id)}')" title="Eliminar fórmula" class="px-2 py-1 rounded-lg bg-slate-950 hover:bg-rose-950/50 border border-slate-800 text-slate-500 hover:text-rose-300 text-[11px] shrink-0 cursor-pointer">✕</button>
+            </div>
             <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs sm:text-sm text-emerald-300 font-bold">
               ${escapeHtml(f.equation)}
             </div>
@@ -2253,6 +2290,22 @@
             </ul>
           </div>
         `).join('');
+    }
+
+    function deleteTheoryCard(id) {
+      courseState.theoryNotes = (courseState.theoryNotes || []).filter(n => n.id !== id);
+      saveAllCourses();
+      renderTheoryAndAccounts();
+      renderSubjectHub();
+      showToast('Ficha teórica eliminada.');
+    }
+
+    function deleteFormula(id) {
+      courseState.formulas = (courseState.formulas || []).filter(f => f.id !== id);
+      saveAllCourses();
+      renderFormulas();
+      renderSubjectHub();
+      showToast('Fórmula eliminada.');
     }
 
     function toggleAddFormulaForm() {
@@ -2388,22 +2441,35 @@
       if (!courseState) return;
       renderExamTimerUI();
       const sel = document.getElementById('exam-selector');
+      const delBtn = document.getElementById('btn-delete-exam');
       const exams = courseState.exams || [];
       if (!sel) return;
 
       if (exams.length === 0) {
+        if (delBtn) delBtn.classList.add('hidden');
         sel.innerHTML = '<option value="">Sin parciales cargados aún</option>';
         document.getElementById('exam-step-prompt').innerHTML = '<p class="text-slate-400">Hacé clic en <strong>+ Agregar Parcial Pasado</strong> para subir el PDF de una revisión o examen.</p>';
         document.getElementById('exam-step-solution-content').innerHTML = '';
         return;
       }
 
+      if (delBtn) delBtn.classList.remove('hidden');
       sel.innerHTML = exams.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.title)}</option>`).join('');
       if (!selectedExamId || !exams.some(e => e.id === selectedExamId)) {
         selectedExamId = exams[0].id;
       }
       sel.value = selectedExamId;
       selectExam(selectedExamId);
+    }
+
+    function deleteSelectedExam() {
+      if (!selectedExamId) return;
+      courseState.exams = (courseState.exams || []).filter(e => e.id !== selectedExamId);
+      selectedExamId = null;
+      saveAllCourses();
+      initExamsView();
+      renderSubjectHub();
+      showToast('Parcial eliminado.');
     }
 
     function selectExam(id) {
@@ -2413,7 +2479,7 @@
 
       examSteps = parseExamQuestions(ex.prompt, ex.solution, ex.structuredSteps || null);
       examStepIdx = 0;
-      examStepAnswers = {};
+      examStepAnswers = ex.stepAnswers || {};
 
       document.getElementById('exam-full-prompt').innerHTML = renderAcademicSyntax(ex.prompt);
       document.getElementById('exam-full-solution').innerHTML = renderAcademicSyntax(ex.solution);
@@ -2460,10 +2526,13 @@
     function renderCurrentExamStep() {
       if (!examSteps.length) return;
       const step = examSteps[examStepIdx];
+      const savedAns = examStepAnswers[examStepIdx] || {};
+      const answeredCount = Object.values(examStepAnswers).filter(a => a && (a.notes || a.numeric || a.mcIndex !== undefined || (a.journalRows && a.journalRows.length))).length;
+
       document.getElementById('exam-step-counter').textContent = `Ejercicio ${examStepIdx + 1} de ${examSteps.length}`;
       const typeLabels = { mc: 'Múltiple Opción', journal: 'Asientos / Ajustes', numeric: 'Cálculo Numérico', development: 'Desarrollo' };
       document.getElementById('exam-step-type-badge').textContent = typeLabels[step.type] || 'Desarrollo';
-      document.getElementById('exam-step-score').textContent = `Respondidos: ${Object.keys(examStepAnswers).length}/${examSteps.length}`;
+      document.getElementById('exam-step-score').textContent = `Respondidos: ${answeredCount}/${examSteps.length}`;
 
       const pct = Math.round(((examStepIdx + 1) / examSteps.length) * 100);
       document.getElementById('exam-step-progress-bar').style.width = `${pct}%`;
@@ -2473,51 +2542,81 @@
       syncExamStepSolutionLayout();
 
       document.getElementById('exam-step-numeric').classList.toggle('hidden', step.type !== 'numeric');
+      document.getElementById('exam-step-numeric-input').value = savedAns.numeric || '';
       document.getElementById('exam-step-journal').classList.toggle('hidden', step.type !== 'journal');
 
       const mcWrap = document.getElementById('exam-step-mc');
       if (step.type === 'mc' && Array.isArray(step.options) && step.options.length > 0) {
         mcWrap.classList.remove('hidden');
-        mcWrap.innerHTML = step.options.map((opt, idx) => `
-          <button type="button" onclick="selectExamStepMcOption(${idx})"
-            class="exam-mc-btn w-full text-left p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs sm:text-sm text-slate-200 flex items-center gap-3 cursor-pointer">
-            <span class="w-6 h-6 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center font-mono text-xs font-bold text-purple-300">${String.fromCharCode(65 + idx)}</span>
-            <span>${escapeHtml(opt)}</span>
-          </button>
-        `).join('');
+        mcWrap.innerHTML = step.options.map((opt, idx) => {
+          const isChosen = savedAns.mcIndex === idx;
+          return `
+            <button type="button" onclick="selectExamStepMcOption(${idx})"
+              class="exam-mc-btn w-full text-left p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border ${isChosen ? 'border-purple-500 bg-purple-500/15' : 'border-slate-800'} text-xs sm:text-sm text-slate-200 flex items-center gap-3 cursor-pointer">
+              <span class="w-6 h-6 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center font-mono text-xs font-bold text-purple-300">${String.fromCharCode(65 + idx)}</span>
+              <span>${escapeHtml(opt)}</span>
+            </button>
+          `;
+        }).join('');
       } else {
         mcWrap.classList.add('hidden');
       }
 
       if (step.type === 'journal') {
         const tbody = document.getElementById('exam-journal-body');
-        if (tbody && tbody.children.length === 0) {
-          addExamJournalRow();
-          addExamJournalRow();
+        if (tbody) {
+          tbody.innerHTML = '';
+          const rows = Array.isArray(savedAns.journalRows) && savedAns.journalRows.length ? savedAns.journalRows : [{}, {}];
+          rows.forEach(r => addExamJournalRow(r));
         }
       }
 
-      document.getElementById('exam-step-notes').value = examStepAnswers[examStepIdx] || '';
+      document.getElementById('exam-step-notes').value = typeof savedAns === 'string' ? savedAns : (savedAns.notes || '');
       document.getElementById('btn-exam-prev').disabled = examStepIdx === 0;
       document.getElementById('btn-exam-next').textContent = examStepIdx + 1 < examSteps.length ? 'Siguiente →' : 'Finalizar Revisión ✓';
     }
 
-    function addExamJournalRow() {
+    function addExamJournalRow(prefill = {}) {
       const tbody = document.getElementById('exam-journal-body');
       if (!tbody) return;
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td class="p-2"><input type="text" placeholder="30/11" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-slate-200" /></td>
-        <td class="p-2"><input type="text" list="accounts-datalist" placeholder="Cuenta..." class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-white" /></td>
-        <td class="p-2"><input type="number" placeholder="0" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-right text-emerald-300" /></td>
-        <td class="p-2"><input type="number" placeholder="0" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-right text-amber-300" /></td>
-        <td class="p-2 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-slate-500 hover:text-rose-400 text-xs">✕</button></td>
+        <td class="p-2"><input type="text" oninput="saveCurrentExamStepAnswer()" value="${escapeHtml(prefill.date || '')}" placeholder="30/11" class="ej-date w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-slate-200" /></td>
+        <td class="p-2"><input type="text" oninput="saveCurrentExamStepAnswer()" value="${escapeHtml(prefill.account || '')}" list="accounts-datalist" placeholder="Cuenta..." class="ej-acc w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-white" /></td>
+        <td class="p-2"><input type="number" oninput="saveCurrentExamStepAnswer()" value="${prefill.debe || ''}" placeholder="0" class="ej-debe w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-right text-emerald-300" /></td>
+        <td class="p-2"><input type="number" oninput="saveCurrentExamStepAnswer()" value="${prefill.haber || ''}" placeholder="0" class="ej-haber w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-right text-amber-300" /></td>
+        <td class="p-2 text-center"><button type="button" onclick="this.closest('tr').remove(); saveCurrentExamStepAnswer();" class="text-slate-500 hover:text-rose-400 text-xs">✕</button></td>
       `;
       tbody.appendChild(tr);
     }
 
-    function saveCurrentExamStepAnswer() {
-      examStepAnswers[examStepIdx] = document.getElementById('exam-step-notes').value;
+    function saveCurrentExamStepAnswer(extra = {}) {
+      const prev = typeof examStepAnswers[examStepIdx] === 'object' && examStepAnswers[examStepIdx] !== null
+        ? examStepAnswers[examStepIdx]
+        : { notes: typeof examStepAnswers[examStepIdx] === 'string' ? examStepAnswers[examStepIdx] : '' };
+
+      const journalRows = [];
+      document.querySelectorAll('#exam-journal-body tr').forEach(tr => {
+        const date = tr.querySelector('.ej-date')?.value || '';
+        const account = tr.querySelector('.ej-acc')?.value || '';
+        const debe = tr.querySelector('.ej-debe')?.value || '';
+        const haber = tr.querySelector('.ej-haber')?.value || '';
+        if (date || account || debe || haber) journalRows.push({ date, account, debe, haber });
+      });
+
+      examStepAnswers[examStepIdx] = {
+        ...prev,
+        ...extra,
+        notes: document.getElementById('exam-step-notes')?.value || '',
+        numeric: document.getElementById('exam-step-numeric-input')?.value || '',
+        journalRows
+      };
+
+      const ex = (courseState.exams || []).find(e => e.id === selectedExamId);
+      if (ex) {
+        ex.stepAnswers = examStepAnswers;
+        saveAllCourses();
+      }
     }
 
     function toggleExamStepSolution() {
@@ -2528,6 +2627,7 @@
 
     function selectExamStepMcOption(idx) {
       playSoundEffect('click');
+      saveCurrentExamStepAnswer({ mcIndex: idx });
       document.querySelectorAll('.exam-mc-btn').forEach((btn, i) => {
         btn.classList.toggle('border-purple-500', i === idx);
         btn.classList.toggle('bg-purple-500/15', i === idx);
@@ -2915,11 +3015,58 @@
     }
 
     // -----------------------------------------------------------
-    // 11. CALCULADORA FLOTANTE CONTABLE
+    // 11. CALCULADORA FLOTANTE CONTABLE (ARRASTRABLE MOUSE/TOUCH)
     // -----------------------------------------------------------
     function toggleCalculator() {
       playSoundEffect('click');
       document.getElementById('floating-calc').classList.toggle('hidden');
+    }
+
+    function initDraggableCalculator() {
+      const calc = document.getElementById('floating-calc');
+      const header = document.getElementById('calc-header');
+      if (!calc || !header) return;
+
+      let dragging = false;
+      let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      const onStart = (clientX, clientY) => {
+        dragging = true;
+        const rect = calc.getBoundingClientRect();
+        calc.style.right = 'auto';
+        calc.style.left = rect.left + 'px';
+        calc.style.top = rect.top + 'px';
+        startX = clientX;
+        startY = clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+      };
+
+      const onMove = (clientX, clientY) => {
+        if (!dragging) return;
+        const maxLeft = Math.max(8, window.innerWidth - calc.offsetWidth - 8);
+        const maxTop = Math.max(8, window.innerHeight - calc.offsetHeight - 8);
+        const nextLeft = Math.min(maxLeft, Math.max(8, origLeft + (clientX - startX)));
+        const nextTop = Math.min(maxTop, Math.max(8, origTop + (clientY - startY)));
+        calc.style.left = nextLeft + 'px';
+        calc.style.top = nextTop + 'px';
+      };
+
+      header.addEventListener('mousedown', e => {
+        if (e.target.closest('button')) return;
+        onStart(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', () => { dragging = false; });
+
+      header.addEventListener('touchstart', e => {
+        if (e.target.closest('button') || !e.touches[0]) return;
+        onStart(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('touchmove', e => {
+        if (dragging && e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', () => { dragging = false; });
     }
 
     function appendCalc(val) {
@@ -2986,6 +3133,20 @@
 
     function closeOptionsModal() {
       document.getElementById('options-modal').classList.add('hidden');
+    }
+
+    function clearGeminiApiKey() {
+      const keyInput = document.getElementById('opt-gemini-api-key');
+      const keyStatus = document.getElementById('gemini-key-status');
+      if (keyInput) keyInput.value = '';
+      appSettings.geminiApiKey = '';
+      localStorage.removeItem('fcea_gemini_key');
+      localStorage.setItem('fcea_app_settings', JSON.stringify(appSettings));
+      if (keyStatus) {
+        keyStatus.textContent = 'No configurada (modo offline)';
+        keyStatus.className = 'text-[10px] font-mono text-slate-400';
+      }
+      showToast('API Key borrada de este dispositivo.');
     }
 
     function applyCustomExamMinutes() {
@@ -3108,10 +3269,20 @@
           if (parsed.courses) {
             allCourses = parsed.courses;
             saveAllCourses();
-            loadCourseData(activeCourse);
-            renderHomeSubjects();
-            showToast('✓ Respaldo restaurado correctamente.');
           }
+          if (parsed.settings) {
+            appSettings = { ...appSettings, ...parsed.settings };
+            localStorage.setItem('fcea_app_settings', JSON.stringify(appSettings));
+          }
+          if (Array.isArray(parsed.pomoLogs)) {
+            pomoLogs = parsed.pomoLogs;
+            localStorage.setItem('fcea_pomo_logs', JSON.stringify(pomoLogs));
+          }
+          loadCourseData(activeCourse);
+          renderHomeSubjects();
+          renderPomodoroUI();
+          renderExamTimerUI();
+          showToast('✓ Respaldo completo (materias, tiempos y bitácora) restaurado.');
         } catch (e) {
           showToast('Archivo de respaldo inválido.');
         }
@@ -3251,6 +3422,7 @@
       renderHomeSubjects();
       renderPomodoroUI();
       renderExamTimerUI();
+      initDraggableCalculator();
 
       // Precarga silenciosa opcional desde GitHub Pages (data_c10.json / data_c20.json)
       ['C10', 'C20'].forEach(code => {
