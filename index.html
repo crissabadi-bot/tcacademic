@@ -181,7 +181,7 @@
         </button>
 
         <!-- Dropdown de Ventanas Operativas -->
-        <div id="academic-dropdown" class="hidden absolute left-0 mt-2 w-64 bg-slate-900/98 border border-slate-700/90 rounded-2xl shadow-2xl p-2 z-50 space-y-1">
+        <div id="academic-dropdown" class="hidden absolute left-0 mt-2 w-64 bg-[#0b1120] border border-slate-700 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.9)] p-2 z-50 space-y-1">
           <button type="button" onmouseenter="playSoundEffect('hover')" onclick="navigateTo('home')"
             class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs sm:text-sm font-medium text-amber-300 flex items-center justify-between transition cursor-pointer">
             <span>🌌 Antesala TCAcademic</span>
@@ -1400,8 +1400,8 @@
         throw new Error('NO_API_KEY');
       }
 
-      // Cadena de modelos estables vigentes (sin depender de previews saturados ni modelos deprecados)
-      const models = ['gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite'];
+      // Cadena de modelos estables y rápidos vigentes en Google AI Studio
+      const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
       const parts = [{ text: userPrompt }];
       if (inlineImage) {
         parts.push({ inlineData: { mimeType: inlineImage.mimeType, data: inlineImage.data } });
@@ -1433,7 +1433,7 @@
             if (!res.ok) {
               const errData = await res.json().catch(() => ({}));
               const errMsg = errData?.error?.message || `HTTP ${res.status}`;
-              // Si es error de API Key inválida, detener inmediatamente
+              // Si es error de API Key inválida o cuota agotada, detener sin esperar minutos
               if (res.status === 400 || res.status === 403 || /API key/i.test(errMsg)) {
                 throw Object.assign(new Error(errMsg), { fatal: true });
               }
@@ -1446,7 +1446,7 @@
           } catch (err) {
             lastErr = err;
             if (err.fatal) throw err;
-            if (attempt === 0) await new Promise(r => setTimeout(r, 800));
+            if (attempt === 0) await new Promise(r => setTimeout(r, 350));
           }
         }
       }
@@ -2190,7 +2190,8 @@
                 title: { type: 'STRING' },
                 formal: { type: 'STRING' },
                 eli5: { type: 'STRING' }
-              }
+              },
+              required: ['title', 'formal', 'eli5']
             }
           },
           formulas: {
@@ -2201,31 +2202,42 @@
                 title: { type: 'STRING' },
                 equation: { type: 'STRING' },
                 variables: { type: 'ARRAY', items: { type: 'STRING' } }
-              }
+              },
+              required: ['title', 'equation', 'variables']
             }
           }
-        }
+        },
+        required: ['exercises', 'theoryNotes', 'formulas']
       };
 
       try {
+        const existingTitles = (courseState.theoryNotes || []).map(t => t.title).join(', ');
         const data = await callGeminiAPI({
-          systemPrompt: `Sos docente de ${courseState.name} (${activeCourse} - FCEA UdelaR). Generá material de estudio estrictamente fiel al texto fuente. En "type" de exercises usá "mc" (con 4 options y correctIndex 0-3) o "journal" (con expectedRows).`,
-          userPrompt: `Extraé 3 ejercicios prácticos tipo parcial, 3 fichas teóricas (con definición formal + explicación simple ELI5) y las fórmulas clave de este material:\n\n${rawText.slice(0, 28000)}`,
+          systemPrompt: `Sos docente de ${courseState.name} (${activeCourse} - FCEA UdelaR). Generá material de estudio estrictamente fiel al texto fuente. En "type" de exercises usá "mc" (con 4 options y correctIndex 0-3) o "journal" (con expectedRows). En cada ficha teórica completá SIEMPRE "formal" (definición técnica completa de 2 a 4 líneas, nunca vacío) y "eli5" (explicación simple con ejemplo cotidiano, nunca vacío). No repitas temas ya cargados: ${existingTitles}.`,
+          userPrompt: `Extraé 3 ejercicios prácticos tipo parcial, 3 fichas teóricas completas (con "title", "formal" y "eli5" obligatorios) y las fórmulas clave de este material:\n\n${rawText.slice(0, 28000)}`,
           jsonSchema: schema
         });
 
         let count = 0;
+        const normTitle = s => String(s || '').toLowerCase().trim();
+        const currentTheorySet = new Set((courseState.theoryNotes || []).map(t => normTitle(t.title)));
+
         (data.exercises || []).forEach(ex => {
+          if (!ex.prompt) return;
           ex.id = 'ex-ai-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
           courseState.exercises.push(ex);
           count++;
         });
         (data.theoryNotes || []).forEach(th => {
+          if (!th.title || !th.formal || !th.formal.trim()) return;
+          if (currentTheorySet.has(normTitle(th.title))) return;
+          currentTheorySet.add(normTitle(th.title));
           th.id = 'th-ai-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
           courseState.theoryNotes.unshift(th);
           count++;
         });
         (data.formulas || []).forEach(fm => {
+          if (!fm.title || !fm.equation) return;
           fm.id = 'fm-ai-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
           courseState.formulas.unshift(fm);
           count++;
@@ -2718,7 +2730,7 @@
       try {
         const result = await callGeminiAPI({
           systemPrompt: `Sos docente de ${courseState.name} (${activeCourse} - FCEA UdelaR). Procesá el texto extraído de un parcial y su solución. Ignorá carátulas institucionales. Separá estrictamente Pregunta 1, Pregunta 2, etc. Reconstruí saltos de línea cortados del PDF para que cada enunciado se lea fluido y claro. En "type" usá "mc" (si tiene opciones a, b, c, d), "journal" (si pide asientos/registraciones), "numeric" (si pide calcular un importe) o "development". Emparejá cada pregunta con su resolución completa paso a paso (si no se adjuntó solución, resolvela con rigor académico FCEA).`,
-          userPrompt: `LETRA DEL PARCIAL:\n${rawPrompt.slice(0, 22000)}\n\nSOLUCIÓN OFICIAL ADJUNTA:\n${(rawSolution || 'No se adjuntó solución; resolvé cada pregunta paso a paso.').slice(0, 22000)}`,
+          userPrompt: `LETRA DEL PARCIAL:\n${rawPrompt.slice(0, 14000)}\n\nSOLUCIÓN OFICIAL ADJUNTA:\n${(rawSolution || 'No se adjuntó solución; resolvé cada pregunta paso a paso.').slice(0, 14000)}`,
           jsonSchema: schema
         });
 
