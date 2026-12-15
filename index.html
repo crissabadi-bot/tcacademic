@@ -2233,13 +2233,18 @@
     {
       "id": "sum-u8",
       "unit": "Unidad X · Nombre Completo de la Unidad",
-      "overview": "Síntesis panorámica de 2-3 líneas sobre qué resuelve esta unidad en la contabilidad.",
+      "overview": "Idea central en 1 sola oración directa (máx. 20 palabras, cero relleno).",
       "sections": [
         {
-          "heading": "1. Título del Tema o Subtema Jerarquizado",
-          "formal": "Explicación estructurada y rigurosa según criterio de cátedra FCEA (con reglas, cuentas intervinientes y criterios de exposición).",
-          "eli5": "Explicación intuitiva en lenguaje cotidiano (ELI5) con una analogía o ejemplo práctico fácil de visualizar.",
-          "examTips": ["Trampa típica de parcial o regla clave a no olvidar"]
+          "heading": "1. Título Corto del Tema",
+          "tag": "Regla | Ajuste | Cierre | Criterio",
+          "coreRule": "Qué es y cuándo se aplica en máximo 2 oraciones ultra concretas.",
+          "actionSteps": [
+            "Paso 1: qué calcular o identificar primero",
+            "Paso 2: qué cuenta se debita y qué cuenta se acredita"
+          ],
+          "eli5": "Explicación cotidiana (ELI5) que cubra EL 100% de esta ficha completa (regla, pasos y excepción), usando una analogía clara y directa.",
+          "examTips": ["Alerta corta de parcial (máx. 15 palabras)"]
         }
       ]
     }
@@ -2249,8 +2254,8 @@
       "id": "th-1",
       "unit": "Unidad X · Nombre Completo de la Unidad",
       "title": "Título puntual del concepto o criterio",
-      "formal": "Definición técnica concisa (2 a 4 líneas) para repaso rápido.",
-      "eli5": "Explicación simple en palabras cotidianas."
+      "formal": "Regla operativa directa en 2-3 líneas (sin paja académica).",
+      "eli5": "Explicación simple que cubra TODA la ficha completa de principio a fin."
     }
   ],
   "formulas": [
@@ -2287,12 +2292,12 @@
   ]
 }
 
-REGLAS DE JERARQUIZACIÓN, EXHAUSTIVIDAD Y UNIDAD:
-1) UNIDAD OBLIGATORIA ("unit"): Identificá cada Unidad presente en el documento (ej: "Unidad 8 · Ajustes por Balance", "Unidad 9 · Hoja de Trabajo") y usá exactamente el mismo nombre de unidad en "unitSummaries", "theoryNotes", "formulas" y "exercises".
-2) RESUMEN JERARQUIZADO + ELI5 ("unitSummaries"): Por cada unidad del texto, armá un mapa jerárquico ordenado lógicamente (de lo general a lo particular y casos especiales) en "sections", completando en CADA tema su explicación de cátedra ("formal"), su versión intuitiva ("eli5") y sus alertas de parcial ("examTips").
-3) APARTADOS TEÓRICOS SEPARADOS ("theoryNotes"): Generá además tarjetas individuales por cada concepto, cuenta regularizadora o caso especial (8 a 14 fichas) para repaso rápido.
-4) FÓRMULAS ("formulas"): Extraé TODAS las fórmulas explícitas e implícitas (prorrateos, devengamientos, intereses, seguros a pagar / pagados por adelantado / a vencer, quitas concursales, resultado del ejercicio).
-5) PRÁCTICA ("exercises"): Generá entre 10 y 15 ejercicios variados (asientos "journal" y múltiple opción "mc") cubriendo todos los ejemplos del texto.
+REGLAS ANTI-RUIDO Y DE JERARQUIZACIÓN (DISEÑO VISUAL):
+1) UNIDAD OBLIGATORIA ("unit"): Identificá cada Unidad presente en el documento (ej: "Unidad 8 · Ajustes por Balance") y usá exactamente el mismo nombre de unidad en "unitSummaries", "theoryNotes", "formulas" y "exercises".
+2) FICHAS CORTAS Y ACCIONABLES ("unitSummaries"): Eliminá todo texto de relleno, introducciones históricas o repeticiones. Cada elemento de "sections" debe ser una ficha corta de lectura rápida con: "coreRule" (qué es), "actionSteps" (cómo se aplica en la práctica, 2-3 bullets cortos), "eli5" (que explique TODA la ficha completa, no solo una parte) y "examTips" (1-2 trampas concretas).
+3) APARTADOS TEÓRICOS SEPARADOS ("theoryNotes"): Generá tarjetas individuales por cada concepto o cuenta especial (8 a 14 fichas), asegurando que el "eli5" abarque toda la tarjeta.
+4) FÓRMULAS ("formulas"): Extraé TODAS las fórmulas explícitas e implícitas.
+5) PRÁCTICA ("exercises"): Generá entre 10 y 15 ejercicios variados ("journal" y "mc").
 
 MATERIAL FUENTE (MARKDOWN):
 ${text}`;
@@ -2309,10 +2314,26 @@ ${text}`;
     let selectedTheoryUnit = 'ALL';
     let selectedFormulaUnit = 'ALL';
     let summaryGlobalEli5Mode = false;
+    let summaryActiveSlideByUnit = {};
 
     function toggleSummaryGlobalEli5() {
       playSoundEffect('click');
       summaryGlobalEli5Mode = !summaryGlobalEli5Mode;
+      renderTheoryAndAccounts();
+    }
+
+    function setUnitSummarySlide(unitKey, idx) {
+      playSoundEffect('click');
+      summaryActiveSlideByUnit[unitKey] = idx;
+      renderTheoryAndAccounts();
+    }
+
+    function toggleSummarySectionMastered(unitName, secIdx) {
+      playSoundEffect('success');
+      const sum = findUnitSummary(unitName);
+      if (!sum || !sum.sections?.[secIdx]) return;
+      sum.sections[secIdx].mastered = !sum.sections[secIdx].mastered;
+      saveAllCourses();
       renderTheoryAndAccounts();
     }
 
@@ -2322,7 +2343,7 @@ ${text}`;
       const arrow = document.getElementById(`unit-sum-arrow-${uid}`);
       if (!body) return;
       const isHidden = body.classList.toggle('hidden');
-      if (arrow) arrow.textContent = isHidden ? '▸ Expandir mapa' : '▾ Ocultar mapa';
+      if (arrow) arrow.textContent = isHidden ? '▸ Expandir' : '▾ Ocultar';
     }
 
     function toggleSummarySectionEli5(secDomId) {
@@ -2372,70 +2393,137 @@ ${text}`;
       const sum = findUnitSummary(unitName);
       if (!sum || !Array.isArray(sum.sections) || !sum.sections.length) return '';
       const uid = `u-${unitIdx}`;
+      const total = sum.sections.length;
+      const masteredCount = sum.sections.filter(s => s.mastered).length;
+      const activeIdx = Math.min(total - 1, Math.max(0, summaryActiveSlideByUnit[unitName] ?? 0));
+      const sec = sum.sections[activeIdx];
+      const secDomId = `${uid}-s-${activeIdx}`;
+
+      const coreText = sec.coreRule || sec.formal || '';
+      const steps = Array.isArray(sec.actionSteps) ? sec.actionSteps.filter(Boolean) : [];
+      const hasEli5 = Boolean(sec.eli5 && sec.eli5.trim());
+      const tips = Array.isArray(sec.examTips) ? sec.examTips.filter(Boolean) : [];
+
       return `
-        <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/35 border border-indigo-500/35 rounded-2xl p-4 sm:p-5 space-y-3 shadow-lg">
+        <div class="bg-gradient-to-br from-[#090f24] via-slate-900 to-[#0d1b2a] border-2 border-indigo-500/40 rounded-2xl p-4 sm:p-5 space-y-4 shadow-[0_12px_32px_rgba(30,27,75,0.45)]">
+          <!-- BARRA SUPERIOR VISUAL -->
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span class="px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-500/40 text-indigo-200 font-mono text-[11px] font-bold">🧭 Resumen Maestro Jerarquizado</span>
-              <span class="text-[11px] font-mono text-slate-400">${sum.sections.length} tema(s)</span>
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 font-mono text-[11px] font-extrabold tracking-wide">🧭 MAPA VISUAL DE UNIDAD</span>
+              <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono text-[11px] font-bold">✓ ${masteredCount}/${total}</span>
             </div>
             <div class="flex items-center gap-1.5">
               <button type="button" onclick="toggleSummaryGlobalEli5()"
-                class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${summaryGlobalEli5Mode ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-amber-500/15 text-amber-300 border-amber-500/35 hover:bg-amber-500/25'}">
-                ${summaryGlobalEli5Mode ? '💡 ELI5 Activado en Todo' : '💡 Ver Todo en ELI5'}
+                class="px-3 py-1 rounded-lg text-[11px] font-extrabold border transition cursor-pointer ${summaryGlobalEli5Mode ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.4)]' : 'bg-amber-500/15 text-amber-300 border-amber-500/40 hover:bg-amber-500/25'}">
+                ${summaryGlobalEli5Mode ? '💡 Modo ELI5 Fijo: ON' : '💡 Fijar ELI5 en Todas'}
               </button>
               <button type="button" id="unit-sum-arrow-${uid}" onclick="toggleUnitSummaryAccordion('${uid}')"
                 class="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300 cursor-pointer">
-                ▾ Ocultar mapa
+                ▾ Ocultar
               </button>
-              <button type="button" onclick="deleteUnitSummary('${escapeHtml(sum.unit).replace(/'/g, "\\'")}')" title="Quitar resumen maestro"
+              <button type="button" onclick="deleteUnitSummary('${escapeHtml(sum.unit).replace(/'/g, "\\'")}')" title="Quitar mapa"
                 class="px-2 py-1 rounded-lg bg-slate-950 hover:bg-rose-950/50 border border-slate-800 text-slate-500 hover:text-rose-300 text-[11px] cursor-pointer">
                 ✕
               </button>
             </div>
           </div>
 
-          ${sum.overview ? `<p class="text-xs sm:text-sm text-indigo-100/90 leading-relaxed bg-slate-950/60 border border-slate-800/80 rounded-xl px-3.5 py-2.5">${escapeHtml(sum.overview)}</p>` : ''}
+          ${sum.overview ? `
+            <div class="flex items-start gap-2.5 bg-sky-950/35 border-l-4 border-sky-400 rounded-r-xl px-3.5 py-2.5">
+              <span class="text-base leading-none mt-0.5">⚡</span>
+              <p class="text-xs sm:text-sm font-medium text-sky-100 leading-snug">${escapeHtml(sum.overview)}</p>
+            </div>
+          ` : ''}
 
-          <div id="unit-sum-body-${uid}" class="space-y-2.5 pt-1">
-            ${sum.sections.map((sec, sIdx) => {
-              const secDomId = `${uid}-s-${sIdx}`;
-              const hasEli5 = Boolean(sec.eli5 && sec.eli5.trim());
-              const tips = Array.isArray(sec.examTips) ? sec.examTips.filter(Boolean) : [];
-              return `
-                <details ${sIdx === 0 ? 'open' : ''} class="group bg-slate-950/85 border border-slate-800 open:border-indigo-500/40 rounded-xl overflow-hidden transition">
-                  <summary class="list-none px-4 py-3 flex items-center justify-between gap-2 cursor-pointer select-none hover:bg-slate-900/80">
-                    <span class="font-serif text-xs sm:text-sm font-bold text-white group-open:text-indigo-200">${escapeHtml(sec.heading || `Tema ${sIdx + 1}`)}</span>
-                    <div class="flex items-center gap-2 shrink-0">
-                      ${hasEli5 ? `<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-mono text-[10px] font-bold">💡 ELI5</span>` : ''}
-                      <span class="text-xs text-slate-500 group-open:rotate-180 transition-transform">▾</span>
-                    </div>
-                  </summary>
-                  <div class="px-4 pb-4 pt-1 border-t border-slate-800/70 space-y-2.5">
-                    <div class="text-xs sm:text-sm text-slate-300 leading-relaxed space-y-1.5">
-                      ${renderAcademicSyntax(sec.formal || '')}
-                    </div>
-                    ${hasEli5 ? `
-                      <div class="pt-0.5">
-                        ${!summaryGlobalEli5Mode ? `<button type="button" onclick="toggleSummarySectionEli5('${secDomId}')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-[11px] font-bold cursor-pointer mb-2">💡 Explicación ELI5 de este tema</button>` : ''}
-                        <div id="sum-sec-eli5-${secDomId}" class="${summaryGlobalEli5Mode ? '' : 'hidden'} p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
-                          <strong class="block text-amber-300 mb-0.5">En criollo (ELI5):</strong>
-                          ${escapeHtml(sec.eli5)}
-                        </div>
-                      </div>
-                    ` : ''}
-                    ${tips.length ? `
-                      <div class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-[11px] text-rose-200 space-y-1">
-                        <strong class="font-mono uppercase tracking-wider text-rose-300 block">🎯 Clave de Parcial:</strong>
-                        <ul class="list-disc pl-4 space-y-0.5">
-                          ${tips.map(t => `<li>${escapeHtml(t)}</li>`).join('')}
-                        </ul>
-                      </div>
-                    ` : ''}
+          <div id="unit-sum-body-${uid}" class="space-y-3.5">
+            <!-- PÍLDORAS DE NAVEGACIÓN RÁPIDA ENTRE FICHAS (CERO PARED DE TEXTO) -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${sum.sections.map((sItem, i) => {
+                const isActive = i === activeIdx;
+                const isDone = Boolean(sItem.mastered);
+                let pillCls = 'bg-slate-950/90 border-slate-800 text-slate-400 hover:text-white hover:border-slate-600';
+                if (isActive) pillCls = 'bg-indigo-600 border-indigo-400 text-white shadow-md scale-[1.02]';
+                else if (isDone) pillCls = 'bg-emerald-950/50 border-emerald-500/40 text-emerald-300';
+                return `
+                  <button type="button" onclick="setUnitSummarySlide('${escapeHtml(unitName).replace(/'/g, "\\'")}', ${i})"
+                    class="px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition cursor-pointer flex items-center gap-1.5 ${pillCls}">
+                    <span>${isDone ? '✓' : `${i + 1}.`}</span>
+                    <span class="truncate max-w-[160px] sm:max-w-[210px]">${escapeHtml((sItem.heading || '').replace(/^\d+[\.\)]\s*/, ''))}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- TARJETA VISUAL ACTIVA (1 FICHA A LA VEZ CON BLOQUES DE COLOR) -->
+            <div class="bg-slate-950/95 border ${sec.mastered ? 'border-emerald-500/50' : 'border-indigo-500/35'} rounded-2xl p-4 sm:p-5 space-y-3.5 transition-all">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/90 pb-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 font-mono text-[10px] font-bold uppercase">${escapeHtml(sec.tag || `Ficha ${activeIdx + 1}/${total}`)}</span>
+                  <h4 class="font-serif text-sm sm:text-base font-bold text-white">${escapeHtml(sec.heading || `Tema ${activeIdx + 1}`)}</h4>
+                </div>
+                <button type="button" onclick="toggleSummarySectionMastered('${escapeHtml(unitName).replace(/'/g, "\\'")}', ${activeIdx})"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${sec.mastered ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-emerald-500/50'}">
+                  ${sec.mastered ? '✓ Dominada' : '○ Marcar dominada'}
+                </button>
+              </div>
+
+              <!-- BLOQUE 1: REGLA CLAVE (AZUL/ÍNDIGO) -->
+              <div class="p-3.5 rounded-xl bg-sky-950/30 border border-sky-500/30 space-y-1">
+                <span class="text-[10px] font-mono uppercase tracking-wider font-extrabold text-sky-300 block">📘 Criterio / Regla Clave</span>
+                <div class="text-xs sm:text-sm text-slate-100 leading-relaxed">${renderAcademicSyntax(coreText)}</div>
+              </div>
+
+              <!-- BLOQUE 2: APLICACIÓN PRÁCTICA / PASOS (VERDE ESMERALDA) -->
+              ${steps.length ? `
+                <div class="p-3.5 rounded-xl bg-emerald-950/25 border border-emerald-500/30 space-y-1.5">
+                  <span class="text-[10px] font-mono uppercase tracking-wider font-extrabold text-emerald-300 block">⚡ Cómo se aplica en la práctica</span>
+                  <ul class="space-y-1 text-xs sm:text-sm text-emerald-100">
+                    ${steps.map(st => `<li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">▸</span><span>${escapeHtml(st)}</span></li>`).join('')}
+                  </ul>
+                </div>
+              ` : ''}
+
+              <!-- BLOQUE 3: ELI5 INTEGRAL DE TODA LA FICHA (ÁMBAR DORADO) -->
+              ${hasEli5 ? `
+                <div>
+                  ${!summaryGlobalEli5Mode ? `
+                    <button type="button" onclick="toggleSummarySectionEli5('${secDomId}')"
+                      class="w-full py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 text-xs font-extrabold flex items-center justify-between transition cursor-pointer">
+                      <span>💡 Ver explicación ELI5 completa de esta ficha</span>
+                      <span class="font-mono text-[10px]">Tocar ▾</span>
+                    </button>
+                  ` : ''}
+                  <div id="sum-sec-eli5-${secDomId}" class="${summaryGlobalEli5Mode ? '' : 'hidden mt-2'} p-3.5 rounded-xl bg-gradient-to-r from-amber-500/15 to-orange-500/10 border border-amber-400/40 text-xs sm:text-sm text-amber-100 leading-relaxed">
+                    <span class="text-[10px] font-mono uppercase tracking-wider font-extrabold text-amber-300 block mb-1">💡 ELI5 · Toda la ficha en criollo</span>
+                    ${escapeHtml(sec.eli5)}
                   </div>
-                </details>
-              `;
-            }).join('')}
+                </div>
+              ` : ''}
+
+              <!-- BLOQUE 4: TRAMPA DE PARCIAL (ROSA/CORAL) -->
+              ${tips.length ? `
+                <div class="p-3 rounded-xl bg-rose-950/30 border border-rose-500/35 text-xs text-rose-200 flex items-start gap-2">
+                  <span class="text-sm leading-none">🎯</span>
+                  <div class="space-y-0.5">
+                    <strong class="font-mono text-[10px] uppercase tracking-wider text-rose-300 block">Trampa de Parcial</strong>
+                    ${tips.map(t => `<p>${escapeHtml(t)}</p>`).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              <!-- CONTROLES ANTERIOR / SIGUIENTE FICHA -->
+              <div class="flex items-center justify-between pt-1">
+                <button type="button" ${activeIdx === 0 ? 'disabled' : ''} onclick="setUnitSummarySlide('${escapeHtml(unitName).replace(/'/g, "\\'")}', ${activeIdx - 1})"
+                  class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-35 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">
+                  ← Ficha anterior
+                </button>
+                <span class="text-[11px] font-mono text-slate-400">Ficha ${activeIdx + 1} de ${total}</span>
+                <button type="button" ${activeIdx >= total - 1 ? 'disabled' : ''} onclick="setUnitSummarySlide('${escapeHtml(unitName).replace(/'/g, "\\'")}', ${activeIdx + 1})"
+                  class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-35 text-xs font-bold text-white cursor-pointer">
+                  Siguiente ficha →
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       `;
