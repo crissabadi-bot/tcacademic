@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b0d12" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>TCAcademic</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
@@ -712,6 +714,12 @@
     .sr-file {
       display: none;
     }
+
+    @media (max-width: 640px) {
+      input, textarea, select {
+        font-size: 16px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1280,14 +1288,14 @@
 
       <div class="grid-2">
         <div class="stack">
-          <span class="small muted">Descanso si bloque <= 30m (corto / largo)</span>
+          <span class="small muted">Descanso si bloque &lt;= 30m (corto / largo)</span>
           <div class="grid-2">
             <input type="number" id="opt-br-le-s" min="1" max="30" />
             <input type="number" id="opt-br-le-l" min="1" max="60" />
           </div>
         </div>
         <div class="stack">
-          <span class="small muted">Descanso si bloque > 30m (corto / largo)</span>
+          <span class="small muted">Descanso si bloque &gt; 30m (corto / largo)</span>
           <div class="grid-2">
             <input type="number" id="opt-br-gt-s" min="1" max="45" />
             <input type="number" id="opt-br-gt-l" min="1" max="90" />
@@ -1517,10 +1525,10 @@
 
       const escapeHtml = (str) =>
         String(str ?? '')
-          .replace(/&/g, '&')
-          .replace(/</g, '<')
-          .replace(/>/g, '>')
-          .replace(/"/g, '"');
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
 
       const renderMarkdownLite = (text) => {
         const blocks = String(text || '').trim().split(/\n{2,}/).filter(Boolean);
